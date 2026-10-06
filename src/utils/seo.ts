@@ -136,6 +136,23 @@ export function getRouteSeo(page: PageRoute, itemId?: string): RouteSeoMeta {
               twitterCard: 'summary_large_image',
               author: DEFAULT_AUTHOR,
             };
+          } else if (note.slug === 'seeing-tatashi-market-as-a-system' || note.id === 'fn-005') {
+            noteOgImage = `${BASE_URL}/og/og-note-seeing-tatashi-market-as-a-system.jpg`;
+            return {
+              title: 'Seeing Tatashi Market as a System | EddiPRINCE',
+              description: 'A builder\'s reflection on visualizing the Tatashi Market codebase and how seeing the architecture as a connected system changed what I focused on next.',
+              canonical: `${BASE_URL}/writing/seeing-tatashi-market-as-a-system`,
+              ogTitle: 'Seeing Tatashi Market as a System — EddiPRINCE',
+              ogDescription: 'A builder\'s reflection on visualizing the Tatashi Market codebase and how seeing the architecture as a connected system changed what I focused on next.',
+              ogUrl: `${BASE_URL}/writing/seeing-tatashi-market-as-a-system`,
+              ogImage: noteOgImage,
+              ogImageAlt: 'Seeing Tatashi Market as a System — EddiPRINCE',
+              twitterTitle: 'Seeing Tatashi Market as a System | EddiPRINCE',
+              twitterDescription: 'A builder\'s reflection on visualizing the Tatashi Market codebase and how seeing the architecture as a connected system changed what I focused on next.',
+              twitterImage: noteOgImage,
+              twitterCard: 'summary_large_image',
+              author: DEFAULT_AUTHOR,
+            };
           }
 
           return {

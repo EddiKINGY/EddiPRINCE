@@ -4,6 +4,7 @@ import { ArrowUp, Mail, Github, Linkedin, ExternalLink } from 'lucide-react';
 import { XIcon, WhatsAppIcon } from './SocialIcons';
 import { AUTHORITATIVE_CONTACT } from '../config/contact';
 import { analytics } from '../services';
+import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
   onNavigate: (page: PageRoute) => void;
@@ -33,10 +34,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenContact }) => 
           
           {/* Brand & Direct Social/Contact Channels */}
           <div className="space-y-4 max-w-sm">
-            <div className="space-y-1">
-              <span className="font-serif-display text-2xl font-normal text-neutral-900 dark:text-neutral-100 tracking-tight block">
-                EddiPRINCE
-              </span>
+            <div className="space-y-2">
+              <BrandLogo variant="text" />
               <p className="text-xs text-neutral-500 font-mono-code leading-relaxed">
                 Personal digital headquarters and public archive.
               </p>

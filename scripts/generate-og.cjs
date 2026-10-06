@@ -34,6 +34,19 @@ function wrapText(text, maxCharsPerLine = 34) {
   return lines;
 }
 
+// EP Monogram SVG path definitions for OG header
+function getMonogramSvgElements(color = '#FFFFFF') {
+  const eTop = 'M 41 15 L 125 15 L 99 41 L 15 41 Z';
+  const eLower = 'M 15 57 L 115 57 L 89 83 L 41 83 L 41 129 L 89 129 L 115 155 L 15 155 Z';
+  const pOuter = 'M 145 15 L 245 15 L 245 87 L 171 87 L 171 155 L 155 155 L 145 145 L 145 87 L 115 117 L 101 103 L 137 23 L 145 15 Z';
+  const pCounter = 'M 171 41 L 219 41 L 219 61 L 171 61 Z';
+  return `
+    <path fill="${color}" d="${eTop}" />
+    <path fill="${color}" d="${eLower}" />
+    <path fill="${color}" fill-rule="evenodd" d="${pOuter} ${pCounter}" />
+  `;
+}
+
 function createOgSvg({
   badge,
   badgeColor = '#3B82F6',
@@ -42,7 +55,7 @@ function createOgSvg({
   subtitle,
   statusNotice = null,
   routePath = '',
-  brandName = 'EDDI PRINCE',
+  brandName = 'EddiPRINCE',
 }) {
   const titleLines = wrapText(title, title.length > 40 ? 32 : 36);
   const subtitleLines = subtitle ? wrapText(subtitle, 54) : [];
@@ -99,8 +112,11 @@ function createOgSvg({
   <!-- Frame border -->
   <rect x="36" y="36" width="1128" height="558" rx="20" fill="none" stroke="#222631" stroke-width="2" />
 
-  <!-- Header Section -->
-  <text x="80" y="108" fill="#FFFFFF" font-family="Liberation Sans, -apple-system, sans-serif" font-size="28" font-weight="800" letter-spacing="2.5">${escapeXml(brandName)}</text>
+  <!-- Header Section with Official EP Monogram Mark -->
+  <g transform="translate(80, 75) scale(0.26)">
+    ${getMonogramSvgElements('#FFFFFF')}
+  </g>
+  <text x="156" y="106" fill="#FFFFFF" font-family="Liberation Sans, -apple-system, sans-serif" font-size="28" font-weight="800" letter-spacing="1.5">${escapeXml(brandName)}</text>
 
   <!-- Category Badge -->
   <g transform="translate(${1120 - badgeWidth}, 78)">
@@ -230,6 +246,20 @@ const IMAGES = [
     routePath: '/writing/ai-leverage-and-velocity',
   },
   {
+    filename: 'og-note-seeing-tatashi-market-as-a-system.jpg',
+    badge: 'FIELD NOTE • SYSTEMS',
+    badgeColor: '#38BDF8',
+    badgeBg: '#082F49',
+    title: 'Seeing Tatashi Market as a System',
+    subtitle: 'What happened when I visualized the architecture behind the code using GitDiagram.',
+    statusNotice: {
+      label: 'AUTHOR: EDDI PRINCE • 6 MIN READ',
+      description: 'Published in Field Notes • Architecture, Systems Thinking, Tatashi Market',
+      dotColor: '#38BDF8',
+    },
+    routePath: '/writing/seeing-tatashi-market-as-a-system',
+  },
+  {
     filename: 'og-lab.jpg',
     badge: 'EMPIRICAL LAB',
     badgeColor: '#EC4899',
@@ -306,14 +336,11 @@ async function generateAll() {
     console.log(`Generated: ${item.filename} & ${webpFilename}`);
   }
 
-  // Also write og-default.jpg and og-default.webp to /public/ root mirrors
-  const rootOgPath = path.join(__dirname, '..', 'public', 'og-image.jpg');
-  fs.copyFileSync(path.join(OUT_DIR, 'og-default.jpg'), rootOgPath);
-  const rootOgWebpPath = path.join(__dirname, '..', 'public', 'og-image.webp');
-  fs.copyFileSync(path.join(OUT_DIR, 'og-default.webp'), rootOgWebpPath);
-  console.log('Mirrored root og-image.jpg and og-image.webp');
+  console.log('All page OG images generated successfully!');
 
-  console.log('All OG images generated successfully!');
+  // Run build-brand-assets to ensure official user-uploaded EP brand mark and wordmark are in place for og-image and favicons
+  const { execSync } = require('child_process');
+  execSync('node ' + path.join(__dirname, 'build-brand-assets.cjs'), { stdio: 'inherit' });
 }
 
 generateAll().catch((err) => {

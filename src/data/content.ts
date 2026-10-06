@@ -115,19 +115,25 @@ export const PROJECTS: Project[] = [
         notes: 'Consolidated application architecture around a single canonical Node.js/Express backend with PostgreSQL/Supabase, removing competing backend paths and establishing one authoritative request flow. Python/FastAPI cleanly parked.'
       },
       {
+        date: 'October 2026',
+        title: 'Codebase Architecture Visualization (GitDiagram)',
+        notes: 'Visualized the Tatashi Market codebase with GitDiagram to inspect structural boundaries and dependencies across services, operations, and the database, turning the diagram into a thinking tool for next engineering steps.'
+      },
+      {
         date: 'Upcoming',
         title: 'Supplier Verification Wireframe Prototype',
         notes: 'Scoping a conceptual mobile-first onboarding wireframe.'
       }
     ],
-    relatedFieldNotes: ['tatashi-market-backend-consolidation', 'deconstructing-tatashi-market', 'the-zero-state'],
+    relatedFieldNotes: ['seeing-tatashi-market-as-a-system', 'tatashi-market-backend-consolidation', 'deconstructing-tatashi-market', 'the-zero-state'],
     relatedExperiments: ['exp-001', 'exp-003'],
-    relatedMilestones: ['jm-005', 'jm-003', 'jm-002'],
+    relatedMilestones: ['jm-006', 'jm-005', 'jm-003', 'jm-002'],
     relatedIdeas: ['b-3', 'b-4'],
     relatedResources: ['res-01', 'res-04'],
     architectureNotes: 'The canonical backend is consolidated around Node.js/Express with PostgreSQL/Supabase as the authoritative datastore. Python/FastAPI is parked as a future reference architecture.',
     links: [
       { label: 'Architecture Notes', url: '#notes', type: 'notes' },
+      { label: 'Read System Reflection', url: 'field-note:seeing-tatashi-market-as-a-system', type: 'docs' },
       { label: 'Read Consolidation Note', url: 'field-note:tatashi-market-backend-consolidation', type: 'docs' },
       { label: 'Read Case Study Note', url: 'field-note:deconstructing-tatashi-market', type: 'docs' }
     ]
@@ -388,15 +394,86 @@ export const FIELD_NOTES: FieldNote[] = [
       'Simplicity is not the absence of ambition; it is the discipline to remove duplicate paths so real progress can compound.'
     ],
     relatedProjects: ['tatashi-market'],
-    relatedArticles: ['deconstructing-tatashi-market', 'the-zero-state'],
+    relatedArticles: ['seeing-tatashi-market-as-a-system', 'deconstructing-tatashi-market', 'the-zero-state'],
     relatedExperiments: ['exp-001', 'exp-003'],
-    relatedMilestones: ['jm-005', 'jm-003'],
+    relatedMilestones: ['jm-006', 'jm-005', 'jm-003'],
     relatedIdeas: ['b-4'],
     relatedResources: ['res-01']
+  },
+  {
+    id: 'fn-005',
+    slug: 'seeing-tatashi-market-as-a-system',
+    title: 'Seeing Tatashi Market as a System',
+    subtitle: 'What happened when I visualized the architecture behind the code.',
+    author: 'EddiPRINCE',
+    publicationDate: 'October 5, 2026',
+    updatedDate: 'October 5, 2026',
+    category: 'BUILDING',
+    tags: ['Architecture', 'Systems Thinking', 'Tatashi Market', 'Visualization', 'Field Notes'],
+    readingTime: '6 min read',
+    featured: true,
+    summary: 'I visualized the Tatashi Market codebase using GitDiagram. Seeing the system as a connected architecture rather than isolated files shifted my perspective, helping me identify boundaries, evaluate dependencies, and decide what deserves attention next.',
+    tableOfContents: [
+      { id: 'above-the-fold-insight', label: 'The Shift in Perspective', level: 2 },
+      { id: 'the-visual-diagram', label: 'The Codebase Visualization', level: 2 },
+      { id: 'what-became-visible', label: 'What Became Visible', level: 2 },
+      { id: 'the-perspective-shift', label: 'The Perspective Was the Insight', level: 2 },
+      { id: 'before-and-after', label: 'Inside the Codebase vs. Seeing the System', level: 2 },
+      { id: 'connection-to-consolidation', label: 'From Consolidation to Inspection', level: 2 },
+      { id: 'what-to-focus-on-next', label: 'What Deserves Attention Next', level: 2 },
+      { id: 'builders-note', label: "Builder's Note", level: 2 },
+      { id: 'what-i-learned', label: 'What I Learned', level: 2 }
+    ],
+    content: [
+      '### The Shift in Perspective',
+      'I had been looking at Tatashi Market one file, feature, and workflow at a time. Then I visualized the codebase.',
+      'Seeing the relationships between the application shell, authentication, business workspace, marketplace, backend services, database, inventory, ledger, AI, and other systems gave me a different perspective on what I was actually building.',
+      'The diagram didn\'t build the system for me. It helped me see the system.',
+      '### The Codebase Visualization',
+      'A generated view of the Tatashi Market codebase using GitDiagram shows the primary structural relationships between front-of-house merchant experiences, business operations, exchange protocols, and the canonical persistence layer.',
+      '### What Became Visible',
+      'Rather than an undifferentiated list of components, the codebase organized into four distinct operational clusters: Product Experience, Marketplace & Trade, Business Operations, and Services & Platform.',
+      'This visual representation depicts relationships and boundaries rather than production maturity or completion.',
+      '### The Perspective Was the Insight',
+      'The useful part wasn\'t the diagram. The useful part was the perspective it created. It forced me to ask:',
+      '- What depends on what?',
+      '- Where is the authoritative boundary?',
+      '- Which systems are actually connected?',
+      '- Which parts are core vs. supporting systems?',
+      '- Where is complexity accumulating?',
+      '- What should I simplify?',
+      '- What should I verify next?',
+      '- What can wait?',
+      '### From Consolidation to Inspection',
+      'This reflection follows the backend consolidation completed in late September 2026: moving from divergent runtimes to a unified Express/PostgreSQL core, and now using architecture visualization as an inspection tool to guide our next decisions.',
+      '### What I Learned',
+      'Code tells me how the pieces are implemented. A system view helps me think about how the pieces relate.',
+      'Building a product can make you too close to the individual parts. Stepping back and seeing the whole system can reveal relationships that are difficult to notice when you\'re moving file by file.',
+      'Visualization is not validation. But it can be a powerful way to generate better questions.',
+      'Building is not only writing code. It is developing better ways to understand what you\'re building.'
+    ],
+    relatedProjects: ['tatashi-market'],
+    relatedArticles: ['tatashi-market-backend-consolidation', 'deconstructing-tatashi-market'],
+    relatedMilestones: ['jm-006', 'jm-005', 'jm-003'],
+    relatedIdeas: ['b-3', 'b-4']
   }
 ];
 
 export const JOURNEY_MILESTONES: JourneyMilestone[] = [
+  {
+    id: 'jm-006',
+    date: '2026-10-05',
+    formattedMonth: 'October 2026',
+    title: 'Visualized Tatashi Market Architecture as a System',
+    type: 'breakthrough',
+    evidenceLevel: 'OBSERVATION',
+    description: 'Visualized the Tatashi Market codebase with GitDiagram. The resulting system view helped me step back from individual files and think more clearly about relationships, boundaries, and what deserves attention next.',
+    context: 'Status: Observed / Reflected. Used visualization as a thinking and inspection tool to evaluate architectural boundaries and prioritize what deserves attention next.',
+    relatedProjects: ['tatashi-market'],
+    relatedNotes: ['seeing-tatashi-market-as-a-system', 'tatashi-market-backend-consolidation'],
+    relatedIdeas: ['b-3', 'b-4'],
+    relatedRoute: { page: 'notes', id: 'seeing-tatashi-market-as-a-system', label: 'Read System Reflection' }
+  },
   {
     id: 'jm-005',
     date: '2026-09-26',
@@ -468,7 +545,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
 ];
 
 export const NOW_DATA: NowData = {
-  lastUpdated: 'September 26, 2026',
+  lastUpdated: 'October 2026',
   building: [
     {
       title: 'Tatashi Market (Product Mechanics)',

@@ -8,6 +8,7 @@ import { Breadcrumb } from '../components/Breadcrumb';
 import { StickyMobileCta } from '../components/StickyMobileCta';
 import { ProgressiveDisclosureCard } from '../components/ProgressiveDisclosureCard';
 import { TatashiConsolidationArtifact } from '../components/TatashiConsolidationArtifact';
+import { TatashiVisualizationArtifact } from '../components/TatashiVisualizationArtifact';
 
 interface FieldNotesViewProps {
   selectedNoteSlug?: string;
@@ -40,6 +41,11 @@ export const FieldNotesView: React.FC<FieldNotesViewProps> = ({ selectedNoteSlug
   // If the backend consolidation note is selected, render the dedicated technical artifact
   if (selectedNote && (selectedNote.slug === 'tatashi-market-backend-consolidation' || selectedNote.id === 'fn-004')) {
     return <TatashiConsolidationArtifact onNavigate={onNavigate} />;
+  }
+
+  // If the architecture visualization note is selected, render the dedicated visual artifact
+  if (selectedNote && (selectedNote.slug === 'seeing-tatashi-market-as-a-system' || selectedNote.id === 'fn-005')) {
+    return <TatashiVisualizationArtifact onNavigate={onNavigate} />;
   }
 
   // If any other note is selected, render the focused editorial reading experience

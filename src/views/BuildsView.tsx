@@ -116,35 +116,71 @@ export const BuildsView: React.FC<BuildsViewProps> = ({ selectedProjectId, onNav
             </h2>
 
             {selectedProject.id === 'tatashi-market' && (
-              <div className="p-4 sm:p-5 rounded-2xl border border-emerald-500/40 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                      Architecture Milestone: Completed
+              <div className="space-y-4">
+                {/* 1. Consolidation Milestone */}
+                <div className="p-4 sm:p-5 rounded-2xl border border-emerald-500/40 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                        Architecture Milestone: Completed
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-mono-code text-neutral-500 dark:text-neutral-400">
+                      September 2026
                     </span>
                   </div>
-                  <span className="text-[11px] font-mono-code text-neutral-500 dark:text-neutral-400">
-                    September 2026
-                  </span>
+                  <h3 className="font-serif-display text-xl text-neutral-900 dark:text-neutral-50">
+                    Backend Architecture Consolidated Around Express
+                  </h3>
+                  <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                    Eliminated competing backend paths by establishing Node.js/Express as the canonical application server with PostgreSQL/Supabase as the authoritative datastore. Python/FastAPI is cleanly parked as reference architecture.
+                  </p>
+                  <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-emerald-500/20">
+                    <span className="text-xs font-mono-code text-neutral-600 dark:text-neutral-400">
+                      Tatashi Market Product Status: <strong className="text-amber-700 dark:text-amber-400 font-semibold">In Progress</strong>
+                    </span>
+                    <button
+                      onClick={() => onNavigate('notes', 'tatashi-market-backend-consolidation')}
+                      className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-mono-code font-semibold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition-all shadow-xs"
+                    >
+                      <span>Read Consolidation Record</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-                <h3 className="font-serif-display text-xl text-neutral-900 dark:text-neutral-50">
-                  Backend Architecture Consolidated Around Express
-                </h3>
-                <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                  Eliminated competing backend paths by establishing Node.js/Express as the canonical application server with PostgreSQL/Supabase as the authoritative datastore. Python/FastAPI is cleanly parked as reference architecture.
-                </p>
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-emerald-500/20">
-                  <span className="text-xs font-mono-code text-neutral-600 dark:text-neutral-400">
-                    Tatashi Market Product Status: <strong className="text-amber-700 dark:text-amber-400 font-semibold">In Progress</strong>
-                  </span>
-                  <button
-                    onClick={() => onNavigate('notes', 'tatashi-market-backend-consolidation')}
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-mono-code font-semibold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition-all shadow-xs"
-                  >
-                    <span>Read Consolidation Record</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+
+                {/* 2. Systems Visualization Reflection */}
+                <div className="p-4 sm:p-5 rounded-2xl border border-sky-500/40 bg-sky-50/50 dark:bg-sky-950/20 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse" />
+                      <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-sky-800 dark:text-sky-300">
+                        Architecture Reflection: Observed
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-mono-code text-neutral-500 dark:text-neutral-400">
+                      October 2026
+                    </span>
+                  </div>
+                  <h3 className="font-serif-display text-xl text-neutral-900 dark:text-neutral-50">
+                    Seeing Tatashi Market as a System
+                  </h3>
+                  <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                    Visualized the codebase with GitDiagram to inspect structural boundaries across services, operations, and persistence. The diagram didn't build the system—it served as a thinking tool to prioritize what needs attention next.
+                  </p>
+                  <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-sky-500/20">
+                    <span className="text-xs font-mono-code text-neutral-600 dark:text-neutral-400">
+                      Artifact: <strong className="text-sky-700 dark:text-sky-300 font-semibold">Visual Inspection Record</strong>
+                    </span>
+                    <button
+                      onClick={() => onNavigate('notes', 'seeing-tatashi-market-as-a-system')}
+                      className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-mono-code font-semibold bg-sky-600 hover:bg-sky-700 text-white active:scale-95 transition-all shadow-xs"
+                    >
+                      <span>Read System Reflection</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

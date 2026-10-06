@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { PageRoute } from '../types';
 import { Search, Sun, Moon, Menu, X, Mail } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   currentPage: PageRoute;
@@ -60,12 +61,10 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           id="header-brand-logo"
           onClick={() => handleNavClick('home')}
-          className="group text-left flex items-baseline gap-2 focus:outline-none min-h-[44px] min-w-[44px] items-center"
+          className="group text-left flex items-center justify-center focus:outline-none min-h-[44px] min-w-[44px] rounded-lg text-neutral-900 dark:text-neutral-100 hover:text-neutral-600 dark:hover:text-neutral-300 transition-all active:scale-95"
           aria-label="EddiPRINCE Home"
         >
-          <span className="font-serif-display text-2xl tracking-tight text-neutral-900 dark:text-neutral-100 group-hover:text-neutral-600 dark:group-hover:text-neutral-400 transition-colors">
-            EddiPRINCE
-          </span>
+          <BrandLogo variant="mark" className="h-6 sm:h-7" />
         </button>
 
         {/* Desktop Navigation */}

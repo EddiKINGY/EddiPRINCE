@@ -28,6 +28,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenContact })
   const featuredNotes = FIELD_NOTES.slice(0, 3);
   const recentMilestones = JOURNEY_MILESTONES.slice(0, 4);
 
+  // Dynamically compute the current active cycle to ensure month/year always stay current
+  const currentCycle = React.useMemo(() => {
+    const now = new Date();
+    const month = now.toLocaleDateString('en-US', { month: 'long' });
+    const year = now.getFullYear();
+    return `${month} ${year} Cycle`;
+  }, []);
+
   return (
     <div className="space-y-16 sm:space-y-20 py-4 sm:py-8">
 
@@ -55,14 +63,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenContact })
           <div className="lg:col-span-7 space-y-6 sm:space-y-7">
             {/* Live Status Beacon (Answers: What is he doing now? - Von Restorff Isolation) */}
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono-code bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 shadow-xs">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono-code bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 shadow-xs backdrop-blur-xs transition-colors">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                 </span>
                 <span className="font-semibold uppercase tracking-wider text-[10px]">Active Sprint</span>
                 <span className="text-emerald-400 dark:text-emerald-600">•</span>
-                <span>September 2026 Cycle</span>
+                <span>{currentCycle}</span>
               </div>
 
               <span className="text-xs font-mono-code text-neutral-400 hidden sm:inline">
