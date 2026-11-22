@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { PageRoute, MilestoneType, JourneyMilestone } from '../types';
+import { PageRoute } from '../types';
 import { JOURNEY_MILESTONES } from '../data/content';
-import { Compass, ArrowRight, Flag, Calendar, Sparkles, AlertCircle, CheckCircle2, GitCommit, Split, Share2, Layers, BookOpen, FlaskConical, Lightbulb } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { getConnectedArchiveContext } from '../data/archiveGraph';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { EvidenceBadge } from '../components/EvidenceBadge';
@@ -14,7 +14,7 @@ export const JourneyView: React.FC<JourneyViewProps> = ({ onNavigate }) => {
   const [activeType, setActiveType] = useState<string>('ALL');
 
   const types = [
-    { label: 'ALL', value: 'ALL' },
+    { label: 'All', value: 'ALL' },
     { label: 'Projects', value: 'project_started' },
     { label: 'Experiments', value: 'experiment' },
     { label: 'Breakthroughs', value: 'breakthrough' },
@@ -25,50 +25,35 @@ export const JourneyView: React.FC<JourneyViewProps> = ({ onNavigate }) => {
     ? JOURNEY_MILESTONES
     : JOURNEY_MILESTONES.filter((m) => m.type === activeType);
 
-  const getMilestoneIcon = (type: MilestoneType) => {
-    switch (type) {
-      case 'project_started':
-        return <GitCommit className="w-3.5 h-3.5 text-amber-500" />;
-      case 'breakthrough':
-        return <Sparkles className="w-3.5 h-3.5 text-purple-500" />;
-      case 'experiment':
-        return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />;
-      case 'decision':
-        return <Split className="w-3.5 h-3.5 text-sky-500" />;
-      default:
-        return <Flag className="w-3.5 h-3.5 text-neutral-400" />;
-    }
-  };
-
   return (
-    <div className="max-w-3xl mx-auto space-y-12 py-8">
-      
+    <div className="max-w-3xl mx-auto space-y-12 py-8 sm:py-12">
       {/* Header */}
-      <div className="space-y-4 border-b border-neutral-200/80 dark:border-neutral-800/80 pb-8">
+      <div className="space-y-5 border-b border-neutral-200 dark:border-neutral-800 pb-8">
         <Breadcrumb items={[{ label: 'The Journey', active: true }]} onNavigate={onNavigate} />
-        <h1 className="font-serif-display text-4xl sm:text-5xl text-neutral-900 dark:text-neutral-50 tracking-tight">
+        <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#111214] dark:text-white tracking-tight">
           The Journey
         </h1>
 
-        <div className="text-xl sm:text-2xl font-serif-display italic text-neutral-700 dark:text-neutral-300">
+        <p className="text-xl font-editorial italic text-neutral-700 dark:text-neutral-300">
           "The compound timeline from zero."
-        </div>
+        </p>
 
-        <p className="text-base text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal">
+        <p className="text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
           Every meaningful endeavor begins without momentum. This chronological timeline documents the real sequence of technical decisions, architectural breakthroughs, experiments, and lessons learned.
         </p>
 
-        {/* Filter controls (Horizontal touch rail on mobile, flex-wrap on desktop) */}
-        <div className="pt-2">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 sm:flex-wrap">
+        {/* Segmented Filter */}
+        <div className="pt-1 overflow-x-auto no-scrollbar">
+          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-neutral-200/70 dark:bg-neutral-800/80">
             {types.map((t) => (
               <button
                 key={t.value}
+                type="button"
                 onClick={() => setActiveType(t.value)}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-mono-code transition-all whitespace-nowrap shrink-0 flex items-center active:scale-95 ${
+                className={`min-h-[36px] px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   activeType === t.value
-                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold shadow-xs'
-                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                    ? 'bg-white text-[#111214] dark:bg-[#121418] dark:text-white shadow-xs'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-[#111214] dark:hover:text-white'
                 }`}
               >
                 {t.label}
@@ -79,29 +64,26 @@ export const JourneyView: React.FC<JourneyViewProps> = ({ onNavigate }) => {
       </div>
 
       {/* Timeline entries */}
-      <div className="relative pl-6 sm:pl-8 border-l border-neutral-200/80 dark:border-neutral-800 space-y-8 sm:space-y-10 ml-4 sm:ml-2">
-        {filteredMilestones.map((m) => (
-          <div key={m.id} className="relative group">
-            {/* Timeline node icon */}
-            <div className="absolute -left-3 top-1.5 w-6 h-6 rounded-full bg-white dark:bg-[#0E0F12] border border-neutral-300 dark:border-neutral-700 flex items-center justify-center shadow-xs">
-              {getMilestoneIcon(m.type)}
-            </div>
-
-            <div className="p-4 sm:p-7 rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white/50 dark:bg-[#121418]/50 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-mono-code text-neutral-500">
-                  <span className="font-semibold text-neutral-900 dark:text-neutral-100">
-                    {m.formattedMonth}
-                  </span>
-                  <span>•</span>
-                  <span className="uppercase px-1.5 py-0.5 bg-neutral-100 dark:bg-neutral-800 rounded text-[10px]">
-                    {m.type.replace('_', ' ')}
-                  </span>
-                  {m.evidenceLevel && <EvidenceBadge level={m.evidenceLevel} />}
-                </div>
+      <div className="divide-y divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
+        {filteredMilestones.map((m) => {
+          const archiveContext = getConnectedArchiveContext('MILESTONE', m.id);
+          return (
+            <article key={m.id} className="py-7 first:pt-0 space-y-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+                <span className="font-semibold text-[#111214] dark:text-neutral-200">
+                  {m.formattedMonth}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="capitalize">{m.type.replace('_', ' ')}</span>
+                {m.evidenceLevel && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <EvidenceBadge level={m.evidenceLevel} />
+                  </>
+                )}
               </div>
 
-              <h2 className="font-serif-display text-xl sm:text-2xl text-neutral-900 dark:text-neutral-100 break-words">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#111214] dark:text-white tracking-tight break-words">
                 {m.title}
               </h2>
 
@@ -110,94 +92,80 @@ export const JourneyView: React.FC<JourneyViewProps> = ({ onNavigate }) => {
               </p>
 
               {m.context && (
-                <div className="p-3.5 rounded-lg bg-neutral-100/60 dark:bg-[#15181E] border border-neutral-200/60 dark:border-neutral-800/80 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  <strong className="text-neutral-800 dark:text-neutral-200 font-mono-code">Context:</strong> {m.context}
-                </div>
+                <p className="text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
+                  <strong className="font-medium text-neutral-700 dark:text-neutral-300">Context:</strong> {m.context}
+                </p>
               )}
 
-              {/* Connected Archive Links */}
-              {(() => {
-                const archiveContext = getConnectedArchiveContext('MILESTONE', m.id);
-                if (archiveContext.totalCount === 0 && !m.relatedRoute) return null;
-
-                return (
-                  <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800/80 space-y-2">
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono-code text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                      <Share2 className="w-3 h-3 text-neutral-400" />
-                      <span>Archive Connections</span>
-                    </div>
-                    <div className="flex flex-wrap gap-2 text-xs">
-                      {archiveContext.projects.map((p) => (
-                        <button
-                          key={p.id}
-                          onClick={() => onNavigate('builds', p.id)}
-                          className="px-2.5 py-1 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/50 text-amber-900 dark:text-amber-200 hover:border-amber-400 flex items-center gap-1.5 transition-colors"
-                        >
-                          <Layers className="w-3 h-3 text-amber-600" />
-                          <span>Project: {p.title}</span>
-                        </button>
-                      ))}
-                      {archiveContext.notes.map((n) => (
-                        <button
-                          key={n.id}
-                          onClick={() => onNavigate('notes', n.slug)}
-                          className="px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-900/50 text-blue-900 dark:text-blue-200 hover:border-blue-400 flex items-center gap-1.5 transition-colors"
-                        >
-                          <BookOpen className="w-3 h-3 text-blue-600" />
-                          <span>Note: {n.title}</span>
-                        </button>
-                      ))}
-                      {archiveContext.experiments.map((exp) => (
-                        <button
-                          key={exp.id}
-                          onClick={() => onNavigate('lab', exp.id)}
-                          className="px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/50 text-emerald-900 dark:text-emerald-200 hover:border-emerald-400 flex items-center gap-1.5 transition-colors"
-                        >
-                          <FlaskConical className="w-3 h-3 text-emerald-600" />
-                          <span>Experiment: {exp.title}</span>
-                        </button>
-                      ))}
-                      {archiveContext.ideas.map((b) => (
-                        <button
-                          key={b.id}
-                          onClick={() => onNavigate('about', b.id)}
-                          className="px-2.5 py-1 rounded bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 flex items-center gap-1.5 transition-colors"
-                        >
-                          <Lightbulb className="w-3 h-3 text-amber-500" />
-                          <span className="truncate max-w-[200px]">Principle: "{b.principle}"</span>
-                        </button>
-                      ))}
-                      {m.relatedRoute && archiveContext.projects.length === 0 && archiveContext.notes.length === 0 && (
-                        <button
-                          onClick={() => onNavigate(m.relatedRoute!.page, m.relatedRoute!.id)}
-                          className="px-2.5 py-1 rounded bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 flex items-center gap-1.5 transition-colors"
-                        >
-                          <span>{m.relatedRoute.label}</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
-            </div>
-          </div>
-        ))}
+              {(archiveContext.totalCount > 0 || m.relatedRoute) && (
+                <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+                  <span className="text-neutral-500">Related:</span>
+                  {archiveContext.projects.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => onNavigate('builds', p.id)}
+                      className="font-medium text-[#111214] dark:text-neutral-200 hover:underline underline-offset-4"
+                    >
+                      {p.title} →
+                    </button>
+                  ))}
+                  {archiveContext.notes.map((n) => (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onClick={() => onNavigate('notes', n.slug)}
+                      className="font-medium text-[#111214] dark:text-neutral-200 hover:underline underline-offset-4"
+                    >
+                      {n.title} →
+                    </button>
+                  ))}
+                  {archiveContext.experiments.map((exp) => (
+                    <button
+                      key={exp.id}
+                      type="button"
+                      onClick={() => onNavigate('lab', exp.id)}
+                      className="font-medium text-[#111214] dark:text-neutral-200 hover:underline underline-offset-4"
+                    >
+                      {exp.title} →
+                    </button>
+                  ))}
+                  {archiveContext.ideas.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => onNavigate('about', b.id)}
+                      className="font-medium text-[#111214] dark:text-neutral-200 hover:underline underline-offset-4"
+                    >
+                      Principle →
+                    </button>
+                  ))}
+                  {m.relatedRoute && archiveContext.projects.length === 0 && archiveContext.notes.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(m.relatedRoute!.page, m.relatedRoute!.id)}
+                      className="font-medium text-[#111214] dark:text-neutral-200 hover:underline underline-offset-4 inline-flex items-center gap-1"
+                    >
+                      <span>{m.relatedRoute.label}</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
 
-      {/* The Zero Anchor Note */}
-      <div className="p-6 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 text-center space-y-2 bg-[#FBFBFA] dark:bg-[#0E0F12]">
-        <span className="text-xs font-mono-code uppercase tracking-wider text-neutral-400">
-          The Origin Anchor
-        </span>
-        <p className="font-serif-display text-base text-neutral-700 dark:text-neutral-300 italic">
+      {/* Origin Anchor */}
+      <div className="pt-4 text-center space-y-1.5">
+        <p className="font-editorial text-lg text-neutral-700 dark:text-neutral-300 italic">
           "The timeline starts here. Every milestone above was achieved with zero shortcuts."
         </p>
-        <p className="text-xs text-neutral-500 font-mono-code">
+        <p className="text-xs text-neutral-500">
           New milestones are committed continuously as builds progress.
         </p>
       </div>
-
     </div>
   );
 };

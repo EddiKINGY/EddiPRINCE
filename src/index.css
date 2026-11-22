@@ -4,9 +4,9 @@
 
 @layer base {
   :root {
-    --font-serif: 'Instrument Serif', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --font-serif: 'Source Serif 4', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
   body {
@@ -17,41 +17,61 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
 }
 
+/* Crisp commercial display headings */
+.font-display,
 .font-serif-display {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+/* Editorial longform serif strictly for essays & pull-quotes */
+.font-editorial {
+  font-family: var(--font-serif);
   font-weight: 400;
   letter-spacing: -0.01em;
 }
 
+.font-sans-body {
+  font-family: var(--font-sans);
+}
+
+/* Monospace reserved strictly for codes, references, and tabular telemetry */
 .font-mono-code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Editorial longform typography */
 .prose-editorial {
   max-width: 68ch;
+  font-family: var(--font-serif);
 }
 
 .prose-editorial p {
-  margin-bottom: 1.6rem;
-  line-height: 1.8;
+  margin-bottom: 1.55rem;
+  line-height: 1.78;
   font-size: 1.125rem;
   color: inherit;
 }
 
 .prose-editorial h2 {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 1.875rem;
-  margin-top: 2.5rem;
-  margin-bottom: 1rem;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  margin-top: 2.75rem;
+  margin-bottom: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .prose-editorial h3 {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.125rem;
   font-weight: 600;
   margin-top: 2rem;
@@ -60,21 +80,21 @@
 
 /* Subtle scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(140, 140, 140, 0.2);
+  background: rgba(120, 125, 138, 0.25);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(140, 140, 140, 0.4);
+  background: rgba(120, 125, 138, 0.45);
 }
 
-/* Hide scrollbar for touch swipe rails (Fitts's Law / mobile wayfinding) */
+/* Hide scrollbar for touch swipe rails */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -91,21 +111,20 @@
 
 .animate-route-progress {
   transform-origin: left;
-  animation: routeProgress 0.35s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+  animation: routeProgress 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Accessible focus rings across interactive elements */
+/* Accessible focus rings */
 :focus-visible {
-  outline: 2px solid #D97706; /* amber-600 */
+  outline: 2px solid #0F766E;
   outline-offset: 2px;
 }
 
 .dark :focus-visible {
-  outline: 2px solid #F59E0B; /* amber-500 */
+  outline: 2px solid #34D399;
   outline-offset: 2px;
 }
 
-/* Respect user's vestibular & motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -116,4 +135,3 @@
     scroll-behavior: auto !important;
   }
 }
-

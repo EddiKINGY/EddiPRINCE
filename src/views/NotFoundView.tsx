@@ -1,7 +1,7 @@
 import React from 'react';
 import { PageRoute } from '../types';
 import { Breadcrumb } from '../components/Breadcrumb';
-import { Compass, Home, Hammer, BookOpen, Search, ArrowRight } from 'lucide-react';
+import { Search, ArrowRight } from 'lucide-react';
 
 interface NotFoundViewProps {
   onNavigate: (page: PageRoute, itemId?: string) => void;
@@ -10,88 +10,72 @@ interface NotFoundViewProps {
 
 export const NotFoundView: React.FC<NotFoundViewProps> = ({ onNavigate, onOpenSearch }) => {
   return (
-    <main className="space-y-10 py-6 sm:py-12 animate-in fade-in duration-200" id="not-found-view">
+    <main className="space-y-12 py-8 sm:py-12 max-w-3xl mx-auto" id="not-found-view">
       <Breadcrumb
         items={[
-          { label: 'Archive', page: 'home' },
-          { label: '404' },
+          { label: 'Home', page: 'home' },
+          { label: '404', active: true },
         ]}
         onNavigate={onNavigate}
       />
 
-      <div className="max-w-xl mx-auto text-center space-y-8 py-8 sm:py-12 px-4">
-        {/* Subtle Icon Badge */}
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-center justify-center text-neutral-500 dark:text-neutral-400 shadow-sm">
-          <Compass className="w-6 h-6 stroke-[1.5]" aria-hidden="true" />
-        </div>
-
-        {/* 404 & Title */}
+      <div className="max-w-lg py-8 space-y-6">
         <div className="space-y-3">
-          <span className="inline-block text-xs font-mono-code uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
-            Archive Error
-          </span>
-          <div className="font-mono-code text-5xl sm:text-6xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50">
+          <div className="font-mono-code text-4xl sm:text-5xl font-semibold text-neutral-400 dark:text-neutral-600 tabular-nums">
             404
           </div>
-          <h1 className="font-serif-display text-3xl sm:text-4xl text-neutral-900 dark:text-neutral-100 tracking-tight">
-            This page doesn't exist.
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111214] dark:text-white tracking-tight">
+            This page doesn&apos;t exist.
           </h1>
-          <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-md mx-auto font-sans-body">
-            The link you followed may be outdated, moved, or misspelled. Use the paths below to find your way back through the digital archive.
+          <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
+            The link you followed may be outdated, moved, or misspelled. Use the paths below to navigate back to the archive or Tatashi Market overview.
           </p>
         </div>
 
-        {/* Core Navigation Directives */}
-        <div className="pt-2 flex flex-col gap-3 max-w-sm mx-auto">
+        <div className="flex flex-wrap items-center gap-3 pt-2">
           <button
             id="not-found-return-home"
+            type="button"
             onClick={() => onNavigate('home')}
-            className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-medium text-sm flex items-center justify-center gap-2.5 hover:bg-neutral-800 dark:hover:bg-neutral-100 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-neutral-400"
+            className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] font-medium text-sm inline-flex items-center justify-center gap-2 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors"
           >
-            <Home className="w-4 h-4" aria-hidden="true" />
             <span>Return home</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
 
           <button
             id="not-found-explore-builds"
+            type="button"
             onClick={() => onNavigate('builds')}
-            className="w-full min-h-[48px] px-5 py-3 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900/60 text-neutral-800 dark:text-neutral-200 font-medium text-sm flex items-center justify-center gap-2.5 hover:bg-neutral-50 dark:hover:bg-neutral-800/80 active:scale-[0.98] transition-all focus:outline-none focus:ring-2 focus:ring-neutral-400"
+            className="min-h-[44px] px-5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#121418] text-[#111214] dark:text-neutral-200 font-medium text-sm inline-flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
           >
-            <Hammer className="w-4 h-4 text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
             <span>Explore builds</span>
           </button>
 
           <button
             id="not-found-read-writing"
+            type="button"
             onClick={() => onNavigate('notes')}
-            className="w-full min-h-[48px] px-5 py-3 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900/60 text-neutral-800 dark:text-neutral-200 font-medium text-sm flex items-center justify-center gap-2.5 hover:bg-neutral-50 dark:hover:bg-neutral-800/80 active:scale-[0.98] transition-all focus:outline-none focus:ring-2 focus:ring-neutral-400"
+            className="min-h-[44px] px-4 py-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:text-[#111214] dark:hover:text-white transition-colors"
           >
-            <BookOpen className="w-4 h-4 text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
-            <span>Read the latest writing</span>
+            Read Field Notes
           </button>
         </div>
 
-        {/* Global Search Option */}
         {onOpenSearch && (
-          <div className="pt-4">
+          <div className="pt-2">
             <button
               id="not-found-search-button"
+              type="button"
               onClick={onOpenSearch}
-              className="inline-flex items-center gap-2 text-xs font-mono-code text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 transition-colors py-2 px-3 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800"
+              className="inline-flex items-center gap-2 text-xs font-medium text-neutral-500 hover:text-[#111214] dark:text-neutral-400 dark:hover:text-white transition-colors py-1.5"
             >
               <Search className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Or search the archive with ⌘K</span>
-              <ArrowRight className="w-3 h-3 ml-0.5" aria-hidden="true" />
+              <span>Search the archive (⌘K)</span>
             </button>
           </div>
         )}
-
-        {/* Quiet Colophon / Directory Tags */}
-        <div className="pt-6 border-t border-neutral-200 dark:border-neutral-800 text-xs font-mono-code text-neutral-500 dark:text-neutral-500">
-          EddiPRINCE.com • Digital Archive
-        </div>
       </div>
     </main>
   );
 };
-

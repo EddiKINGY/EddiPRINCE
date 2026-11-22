@@ -11,8 +11,8 @@ import {
 } from '../types';
 
 export const CURRENTLY: CurrentlyState = {
-  building: 'Tatashi Market',
-  buildingDetail: 'Cross-border commerce verification & escrow architecture for emerging trade corridors.',
+  building: 'Tatashi Market (Paused)',
+  buildingDetail: 'Building of Tatashi Market is paused until further notice. Prior architectural specifications and reflections remain documented in the archive.',
   buildingProjectId: 'tatashi-market',
   learning: 'AI-assisted product development',
   learningDetail: 'Testing cognitive leverage, code generation boundaries, and structured systems modeling.',
@@ -74,14 +74,14 @@ export const PROJECTS: Project[] = [
     title: 'Tatashi Market',
     tagline: 'Cross-border digital commerce & verification protocol for emerging merchant networks.',
     shortDescription: 'An early-stage commerce infrastructure project exploring verified merchant identity, localized escrow settlement, and structured inventory discovery.',
-    status: 'Early Development',
+    status: 'Paused',
     evidenceLevel: 'IN_PROGRESS',
     category: 'Marketplace & Commerce',
     dateStarted: 'September 2026',
     problem: 'Cross-border commerce across emerging markets suffers from persistent trust deficits: informal WhatsApp-based trade lacks escrow protections, supplier identities are unverifiable before payment, and cross-currency settlement incurs predatory exchange fees.',
     motivation: 'I wanted to understand how trade rails function from first principles. Rather than building another generic shop, I am researching how identity verification and lightweight milestone escrow can remove existential risk for first-time cross-border buyers and suppliers.',
     vision: 'A resilient, low-overhead commercial exchange that turns informal micro-exporters into verifiable global merchants, supported by transparent transaction proofs and localized payment integrations.',
-    currentStage: 'Backend architecture consolidated around Node.js/Express & PostgreSQL/Supabase (Completed); merchant verification state machines and trade endpoints in active development.',
+    currentStage: 'Paused until further notice (October 2026). Backend consolidation and architectural visualization records remain preserved.',
     progressPercentage: 10,
     featured: true,
     technologies: [
@@ -120,14 +120,14 @@ export const PROJECTS: Project[] = [
         notes: 'Visualized the Tatashi Market codebase with GitDiagram to inspect structural boundaries and dependencies across services, operations, and the database, turning the diagram into a thinking tool for next engineering steps.'
       },
       {
-        date: 'Upcoming',
-        title: 'Supplier Verification Wireframe Prototype',
-        notes: 'Scoping a conceptual mobile-first onboarding wireframe.'
+        date: 'October 2026',
+        title: 'Development Paused Until Further Notice',
+        notes: 'Paused the building of Tatashi Market until further notice. Prior architectural specifications, backend consolidation, and system visualizations remain archived.'
       }
     ],
     relatedFieldNotes: ['seeing-tatashi-market-as-a-system', 'tatashi-market-backend-consolidation', 'deconstructing-tatashi-market', 'the-zero-state'],
     relatedExperiments: ['exp-001', 'exp-003'],
-    relatedMilestones: ['jm-006', 'jm-005', 'jm-003', 'jm-002'],
+    relatedMilestones: ['jm-007', 'jm-006', 'jm-005', 'jm-003', 'jm-002'],
     relatedIdeas: ['b-3', 'b-4'],
     relatedResources: ['res-01', 'res-04'],
     architectureNotes: 'The canonical backend is consolidated around Node.js/Express with PostgreSQL/Supabase as the authoritative datastore. Python/FastAPI is parked as a future reference architecture.',
@@ -461,6 +461,22 @@ export const FIELD_NOTES: FieldNote[] = [
 
 export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   {
+    id: 'jm-007',
+    date: '2026-10-25',
+    formattedMonth: 'October 2026',
+    title: 'Paused Building Tatashi Market Until Further Notice',
+    type: 'decision',
+    evidenceLevel: 'OBSERVATION',
+    description: 'Paused the building of Tatashi Market until further notice. All prior domain modeling, backend consolidation, and codebase visualization artifacts remain preserved in the archive.',
+    context: 'Status: Paused until further notice.',
+    relatedProjects: ['tatashi-market'],
+    relatedNotes: ['seeing-tatashi-market-as-a-system', 'tatashi-market-backend-consolidation'],
+    relatedExperiments: ['exp-001'],
+    relatedIdeas: ['b-2', 'b-3'],
+    relatedResources: ['res-01'],
+    relatedRoute: { page: 'builds', id: 'tatashi-market', label: 'View Project Details' }
+  },
+  {
     id: 'jm-006',
     date: '2026-10-05',
     formattedMonth: 'October 2026',
@@ -545,11 +561,11 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
 ];
 
 export const NOW_DATA: NowData = {
-  lastUpdated: 'October 2026',
+  lastUpdated: 'October 25, 2026',
   building: [
     {
-      title: 'Tatashi Market (Product Mechanics)',
-      desc: 'Backend architecture consolidated (Completed). Now actively developing merchant verification state machines and escrow endpoints.',
+      title: 'Tatashi Market (Paused Until Further Notice)',
+      desc: 'Paused the building of Tatashi Market until further notice. Previous architectural specifications and engineering reflections remain available in the Builds archive.',
       linkRoute: 'builds',
       linkId: 'tatashi-market'
     },
@@ -600,9 +616,8 @@ export const NOW_DATA: NowData = {
     'How to design digital products that treat user attention as a scarce and sacred resource.'
   ],
   next: [
-    'Implement core merchant verification and escrow state machine endpoints in the consolidated Express backend.',
-    'Scoping the interactive supplier onboarding wireframe prototype for Tatashi Market.',
-    'Formulate discovery questions for cross-border logistics research.'
+    'Tatashi Market remains paused until further notice while reassessing upcoming build priorities.',
+    'Continue documenting systems research, architectural reflections, and foundational learning on EddiPRINCE.com.'
   ]
 };
 

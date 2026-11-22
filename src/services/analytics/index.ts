@@ -1,33 +1,44 @@
 import {
   AnalyticsConfig,
   AnalyticsEvent,
-  PageViewEventParams,
+  CommercialEventParams,
+  CommercialFunnelEventName,
   OutboundSocialClickEventParams,
-  ProjectClickEventParams,
-  ArticleOpenEventParams,
-  SearchEventParams,
-  ContactSubmissionEventParams,
-  NewsletterSubmissionEventParams,
 } from './types';
 
-/**
- * Read configuration from environment variables.
- * Never hardcodes API keys or fake tracking domains.
- */
 function getAnalyticsConfig(): AnalyticsConfig {
   const provider = (import.meta.env.VITE_ANALYTICS_PROVIDER || 'none').toLowerCase() as AnalyticsConfig['provider'];
   const domain = import.meta.env.VITE_ANALYTICS_DOMAIN || undefined;
   const apiHost = import.meta.env.VITE_ANALYTICS_API_HOST || undefined;
+  const umamiWebsiteId = import.meta.env.VITE_UMAMI_WEBSITE_ID || undefined;
 
-  const isEnabled = provider !== 'none' && Boolean(domain);
+  const isEnabled = provider !== 'none' && Boolean(domain || umamiWebsiteId || apiHost);
 
   return {
     provider: ['none', 'plausible', 'umami', 'custom'].includes(provider) ? provider : 'none',
     domain,
     apiHost,
+    umamiWebsiteId,
     enabled: isEnabled,
     honorDnt: true,
   };
+}
+
+function getOrCreateSessionId(): string {
+  if (typeof window === 'undefined') return 'ssr_session';
+  const key = 'tatashi_session_id';
+  try {
+    const existing = window.sessionStorage.getItem(key);
+    if (existing) return existing;
+    const created =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    window.sessionStorage.setItem(key, created);
+    return created;
+  } catch {
+    return `sess_${Date.now()}`;
+  }
 }
 
 class AnalyticsService {
@@ -41,33 +52,21 @@ class AnalyticsService {
 
   private checkDntStatus(): void {
     if (typeof window !== 'undefined' && typeof navigator !== 'undefined') {
-      // Respect Do Not Track preference
       const dnt = navigator.doNotTrack || (window as unknown as { doNotTrack?: string }).doNotTrack;
       this.isDntActive = dnt === '1' || dnt === 'yes';
     }
   }
 
-  /**
-   * Dispatches an anonymous event to the configured provider.
-   * If unconfigured or DNT is set, gracefully no-ops.
-   */
-  private send(event: AnalyticsEvent): void {
-    if (!this.config.enabled) {
-      if (import.meta.env.DEV && false) {
-        console.debug(`[Analytics:noop] ${event.name}`, event.params);
-      }
-      return;
-    }
+  public getSessionId(): string {
+    return getOrCreateSessionId();
+  }
 
-    if (this.config.honorDnt && this.isDntActive) {
-      if (import.meta.env.DEV) {
-        console.debug(`[Analytics:dnt] Suppressed ${event.name} due to Do-Not-Track preference`);
-      }
-      return;
-    }
+  private sendToExternalProvider(event: AnalyticsEvent): void {
+    if (!this.config.enabled) return;
+    if (this.config.honorDnt && this.isDntActive) return;
 
     try {
-      if (this.config.provider === 'plausible') {
+      if (this.config.provider === 'plausible' && this.config.domain) {
         const host = this.config.apiHost || 'https://plausible.io';
         const url = `${host.replace(/\/$/, '')}/api/event`;
         const payload = {
@@ -85,9 +84,33 @@ class AnalyticsService {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
             keepalive: true,
-          }).catch(() => {
-            // Silently suppress network errors on telemetry
-          });
+          }).catch(() => {});
+        }
+      } else if (this.config.provider === 'umami') {
+        const winUmami =
+          typeof window !== 'undefined'
+            ? (window as unknown as { umami?: { track: (name: string, data?: Record<string, unknown>) => void } }).umami
+            : undefined;
+
+        if (winUmami && typeof winUmami.track === 'function') {
+          winUmami.track(event.name, event.params as Record<string, unknown>);
+        } else if (this.config.apiHost && this.config.umamiWebsiteId) {
+          const url = `${this.config.apiHost.replace(/\/$/, '')}/api/send`;
+          fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              type: 'event',
+              payload: {
+                website: this.config.umamiWebsiteId,
+                hostname: typeof window !== 'undefined' ? window.location.hostname : this.config.domain,
+                url: typeof window !== 'undefined' ? window.location.pathname : '/',
+                name: event.name,
+                data: event.params,
+              },
+            }),
+            keepalive: true,
+          }).catch(() => {});
         }
       } else if (this.config.provider === 'custom' && this.config.apiHost) {
         fetch(this.config.apiHost, {
@@ -100,18 +123,57 @@ class AnalyticsService {
             timestamp: Date.now(),
           }),
           keepalive: true,
-        }).catch(() => {
-          // Graceful fallback on network glitch
-        });
+        }).catch(() => {});
       }
     } catch {
-      // Telemetry failure must NEVER disrupt user interaction
+      // Telemetry never disrupts UX
     }
   }
 
-  // 1. Page View
+  private persistFirstPartyFunnelEvent(
+    eventName: CommercialFunnelEventName,
+    params: CommercialEventParams
+  ): void {
+    if (typeof window === 'undefined') return;
+    if (this.config.honorDnt && this.isDntActive) return;
+
+    const payload = {
+      eventName,
+      sessionId: getOrCreateSessionId(),
+      path: params.path || window.location.pathname,
+      planSlug: params.planSlug,
+      referralCode: params.referralCode,
+      metadata: {
+        commitmentType: params.commitmentType,
+        source: params.source,
+      },
+    };
+
+    try {
+      fetch('/api/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // Non-blocking
+    }
+  }
+
+  public trackCommercialEvent(
+    eventName: CommercialFunnelEventName,
+    params: CommercialEventParams = {},
+    persistToD1 = true
+  ): void {
+    this.sendToExternalProvider({ name: eventName, params });
+    if (persistToD1) {
+      this.persistFirstPartyFunnelEvent(eventName, params);
+    }
+  }
+
   public trackPageView(route: string, title?: string): void {
-    this.send({
+    this.sendToExternalProvider({
       name: 'page_view',
       params: {
         route,
@@ -120,72 +182,45 @@ class AnalyticsService {
     });
   }
 
-  // 2. Outbound Social Click
-  public trackOutboundSocialClick(platform: OutboundSocialClickEventParams['platform'], targetUrl: string): void {
-    this.send({
+  public trackOutboundSocialClick(
+    platform: OutboundSocialClickEventParams['platform'],
+    targetUrl: string
+  ): void {
+    this.sendToExternalProvider({
       name: 'outbound_social_click',
-      params: {
-        platform,
-        targetUrl,
-      },
+      params: { platform, targetUrl },
     });
   }
 
-  // 3. Project Click
   public trackProjectClick(projectId: string, projectTitle: string): void {
-    this.send({
+    this.sendToExternalProvider({
       name: 'project_click',
-      params: {
-        projectId,
-        projectTitle,
-      },
+      params: { projectId, projectTitle },
     });
   }
 
-  // 4. Article Open
   public trackArticleOpen(articleSlug: string, articleTitle: string): void {
-    this.send({
+    this.sendToExternalProvider({
       name: 'article_open',
-      params: {
-        articleSlug,
-        articleTitle,
-      },
+      params: { articleSlug, articleTitle },
     });
   }
 
-  // 5. Search (Sanitized signals: query length, results count; never leaks private search text)
   public trackSearch(queryLength: number, resultsCount: number, category?: string): void {
-    this.send({
+    this.sendToExternalProvider({
       name: 'search',
-      params: {
-        queryLength,
-        resultsCount,
-        category,
-      },
+      params: { queryLength, resultsCount, category },
     });
   }
 
-  // 6. Contact Submission (Topic and status only; NEVER personal message text or sender email)
-  public trackContactSubmission(topic: string, success: boolean, deliveryChannel: 'api' | 'webhook' | 'local_fallback'): void {
-    this.send({
+  public trackContactSubmission(
+    topic: string,
+    success: boolean,
+    deliveryChannel: 'api' | 'webhook' | 'local_fallback'
+  ): void {
+    this.sendToExternalProvider({
       name: 'contact_submission',
-      params: {
-        topic,
-        success,
-        deliveryChannel,
-      },
-    });
-  }
-
-  // 7. Newsletter Submission (Source location and status only; NEVER sender email)
-  public trackNewsletterSubmission(sourceLocation: string, success: boolean, deliveryChannel: 'api' | 'webhook' | 'local_fallback'): void {
-    this.send({
-      name: 'newsletter_submission',
-      params: {
-        sourceLocation,
-        success,
-        deliveryChannel,
-      },
+      params: { topic, success, deliveryChannel },
     });
   }
 

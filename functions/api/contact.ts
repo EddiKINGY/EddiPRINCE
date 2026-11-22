@@ -13,11 +13,8 @@
  *   6. Clean, safe JSON response without internal stack traces or leaked tokens
  */
 
-interface Env {
-  EMAIL_PROVIDER_API_KEY?: string;
-  CONTACT_EMAIL?: string;
-  CONTACT_WEBHOOK_URL?: string;
-}
+import { checkRateLimit, getClientIpHash } from '../../server-shared/security';
+import { Env } from '../../server-shared/types';
 
 interface ContactRequestBody {
   name?: string;
@@ -68,7 +65,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
   // 3. Honeypot check: If the hidden honeypot field is filled, silently pretend success or drop
   if (body._gotcha && body._gotcha.trim().length > 0) {
-    // Return fake success to bots without dispatching
     return new Response(
       JSON.stringify({
         success: true,
@@ -80,6 +76,21 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         headers: { 'Content-Type': 'application/json' },
       }
     );
+  }
+
+  if (env.DB) {
+    const ipHash = await getClientIpHash(request);
+    const rate = await checkRateLimit(env.DB, `contact:${ipHash}`, 10, 600);
+    if (!rate.allowed) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: 'Too many messages sent recently. Please wait a few minutes before sending another.',
+          code: 'RATE_LIMITED',
+        }),
+        { status: 429, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
   }
 
   const name = (body.name || '').trim();
@@ -134,9 +145,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   const serverTimestamp = new Date().toISOString();
   const refId = `EP-${Math.floor(10000 + Math.random() * 90000)}`;
   const destinationEmail = env.CONTACT_EMAIL || 'davidabbahinnocent@gmail.com';
+  const resendApiKey = env.RESEND_API_KEY || env.EMAIL_PROVIDER_API_KEY;
 
   // 5. Dispatch strategy:
-  // Option A: If server-side webhook URL is configured (e.g. Discord/Slack/Formspree/Zapier webhook securely stored on Worker)
   if (env.CONTACT_WEBHOOK_URL) {
     try {
       const controller = new AbortController();
@@ -177,8 +188,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     }
   }
 
-  // Option B: If Resend / Email delivery provider API key is provided
-  if (env.EMAIL_PROVIDER_API_KEY) {
+  if (resendApiKey) {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 6000);
@@ -187,10 +197,10 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${env.EMAIL_PROVIDER_API_KEY}`,
+          Authorization: `Bearer ${resendApiKey}`,
         },
         body: JSON.stringify({
-          from: 'EddiPRINCE Contact <inquiries@eddiprince.com>',
+          from: env.RESEND_FROM_EMAIL || 'EddiPRINCE Contact <inquiries@eddiprince.com>',
           to: [destinationEmail],
           reply_to: email,
           subject: `[${topic}] from ${name} (${refId})`,
@@ -219,8 +229,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     }
   }
 
-  // If no email delivery provider or webhook is configured in server env
-  if (!env.CONTACT_WEBHOOK_URL && !env.EMAIL_PROVIDER_API_KEY) {
+  if (!env.CONTACT_WEBHOOK_URL && !resendApiKey) {
     return new Response(
       JSON.stringify({
         success: false,

@@ -1,12 +1,17 @@
-export type PageRoute = 
-  | 'home' 
-  | 'about' 
-  | 'builds' 
-  | 'lab' 
-  | 'notes' 
+export type PageRoute =
+  | 'home'
+  | 'tatashi'
+  | 'pricing'
+  | 'early-access'
+  | 'success'
+  | 'admin'
+  | 'about'
+  | 'builds'
+  | 'lab'
+  | 'notes'
   | 'writing'
-  | 'journey' 
-  | 'now' 
+  | 'journey'
+  | 'now'
   | 'resources'
   | 'contact'
   | 'privacy'
@@ -16,6 +21,155 @@ export type PageRoute =
   | 'build-detail'
   | 'note-detail'
   | 'lab-detail';
+
+export type PlanSlug = 'starter' | 'growth' | 'business';
+export type CommitmentType = 'free_waitlist' | 'paid_reservation';
+
+export interface PlanConfig {
+  slug: PlanSlug;
+  name: string;
+  monthlyPriceNgn: number;
+  summary: string;
+  targetMerchant: string;
+  included: string[];
+  limits: {
+    skuLimit: string;
+    teamSeats: string;
+    inventoryLocations: string;
+    aiCopilotQuota: string;
+    settlementSupport: string;
+  };
+}
+
+export interface LeadRegistrationResponse {
+  success: boolean;
+  leadId?: string;
+  planSelectionId?: string;
+  planSlug?: PlanSlug;
+  monthlyPriceNgn?: number;
+  referralCode?: string;
+  isExistingLead?: boolean;
+  hasPaidReservation?: boolean;
+  paidReference?: string | null;
+  referralStatus?: string;
+  emailSent?: boolean;
+  error?: string;
+  code?: string;
+}
+
+export interface ReservationResponse {
+  success: boolean;
+  mode?: CommitmentType;
+  reservationId?: string;
+  leadId?: string;
+  planSlug?: PlanSlug;
+  referralCode?: string;
+  amountKobo?: number;
+  amountNgn?: number;
+  currency?: string;
+  status?: string;
+  paystackReference?: string;
+  error?: string;
+  code?: string;
+  reference?: string;
+}
+
+export interface PaymentInitResponse {
+  success: boolean;
+  reservationId?: string;
+  reference?: string;
+  accessCode?: string;
+  authorizationUrl?: string;
+  amountKobo?: number;
+  currency?: string;
+  error?: string;
+  code?: string;
+}
+
+export interface PaymentVerifyResponse {
+  success: boolean;
+  verified?: boolean;
+  status?: 'pending' | 'paid' | 'failed' | 'refunded';
+  gatewayStatus?: string;
+  reference?: string;
+  planSlug?: PlanSlug;
+  planName?: string;
+  monthlyPriceNgn?: number;
+  amountPaidNgn?: number;
+  creditNgn?: number;
+  verifiedAt?: string | null;
+  referralCode?: string;
+  leadName?: string;
+  emailSent?: boolean;
+  error?: string;
+  code?: string;
+}
+
+export interface AdminMetricsResponse {
+  success: boolean;
+  generatedAt: string;
+  summary: {
+    uniqueVisitors: number;
+    registrations: number;
+    checkoutStarts: number;
+    verifiedPayments: number;
+    failedPayments: number;
+    revenueNgn: number;
+    acquisitionSpendNgn: number | null;
+    acquisitionSpendUpdatedAt: string | null;
+    cacPerLeadNgn: number | null;
+    cacPerPaidCustomerNgn: number | null;
+  };
+  conversionRates: {
+    visitorToRegistrationPct: number | null;
+    registrationToCheckoutPct: number | null;
+    checkoutToPaidPct: number | null;
+    registrationToPaidPct: number | null;
+    visitorToPaidPct: number | null;
+  };
+  planDistribution: Record<PlanSlug, { count: number; label: string; monthlyPriceNgn: number }>;
+  commitmentDistribution: {
+    free_waitlist: number;
+    paid_reservation: number;
+  };
+  referralPerformance: {
+    clicks: number;
+    registeredReferrals: number;
+    convertedReferrals: number;
+    conversionPct: number | null;
+    topReferrers: {
+      referralCode: string;
+      name: string;
+      totalReferred: number;
+      convertedCount: number;
+    }[];
+  };
+  eventCounts: Record<string, number>;
+  recentLeads: {
+    id: string;
+    name: string;
+    email: string;
+    business_name: string | null;
+    referral_code: string;
+    referred_by_code: string | null;
+    plan_slug: PlanSlug | null;
+    commitment_type: CommitmentType | null;
+    reservation_status: string | null;
+    created_at: string;
+  }[];
+  recentReservations: {
+    id: string;
+    paystack_reference: string | null;
+    plan_slug: PlanSlug;
+    amount_kobo: number;
+    currency: string;
+    status: string;
+    verified_at: string | null;
+    created_at: string;
+    lead_name: string;
+    lead_email: string;
+  }[];
+}
 
 /**
  * TRUTH & EVIDENCE MODEL

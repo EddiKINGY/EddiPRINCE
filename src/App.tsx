@@ -6,6 +6,11 @@ import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { ContactModal } from './components/ContactModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomeView } from './views/HomeView';
+import { TatashiView } from './views/TatashiView';
+import { PricingView } from './views/PricingView';
+import { EarlyAccessView } from './views/EarlyAccessView';
+import { SuccessView } from './views/SuccessView';
+import { AdminView } from './views/AdminView';
 import { AboutView } from './views/AboutView';
 import { BuildsView } from './views/BuildsView';
 import { LabView } from './views/LabView';
@@ -23,61 +28,110 @@ import { RouteProgressBar } from './components/LoadingSkeleton';
 import { analytics, initPerformanceMonitoring } from './services';
 import { PROJECTS, FIELD_NOTES } from './data/content';
 
+interface ParsedLocation {
+  page: PageRoute;
+  itemId?: string;
+  queryParams: Record<string, string>;
+}
 
+const VALID_PAGES: PageRoute[] = [
+  'home',
+  'tatashi',
+  'pricing',
+  'early-access',
+  'success',
+  'admin',
+  'about',
+  'builds',
+  'build-detail',
+  'lab',
+  'lab-detail',
+  'notes',
+  'writing',
+  'note-detail',
+  'journey',
+  'now',
+  'resources',
+  'contact',
+  'privacy',
+  'terms',
+  'trust',
+  'not-found',
+];
 
 export default function App() {
-  const parseRouteFromLocation = (): { page: PageRoute; itemId?: string } => {
-    if (typeof window === 'undefined') return { page: 'home' };
-    const hash = window.location.hash.replace(/^#\/?/, '');
-    const pathname = window.location.pathname.replace(/^\//, '');
-    let routeStr = hash;
-    if (!routeStr && pathname && pathname !== 'index.html') {
-      routeStr = pathname;
-    }
-    if (!routeStr) return { page: 'home' };
+  const parseRouteFromLocation = (): ParsedLocation => {
+    if (typeof window === 'undefined') return { page: 'home', queryParams: {} };
 
-    const parts = routeStr.split('/');
-    let pageKey = parts[0] as PageRoute;
+    const searchParams = new URLSearchParams(window.location.search);
+    const queryParams: Record<string, string> = {};
+    searchParams.forEach((value, key) => {
+      queryParams[key] = value;
+    });
+
+    const hash = window.location.hash.replace(/^#\/?/, '');
+    const pathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
+    const routeStr = hash || (pathname && pathname !== 'index.html' ? pathname : '');
+
+    if (!routeStr) return { page: 'home', queryParams };
+
+    const [routePathPart, hashQueryPart] = routeStr.split('?');
+    if (hashQueryPart) {
+      new URLSearchParams(hashQueryPart).forEach((value, key) => {
+        if (!queryParams[key]) queryParams[key] = value;
+      });
+    }
+
+    const parts = routePathPart.split('/').filter(Boolean);
+    const pageKey = parts[0] as PageRoute;
     const itemId = parts[1] || undefined;
 
-    const validPages: PageRoute[] = [
-      'home',
-      'about',
-      'builds',
-      'build-detail',
-      'lab',
-      'lab-detail',
-      'notes',
-      'writing',
-      'note-detail',
-      'journey',
-      'now',
-      'resources',
-      'contact',
-      'privacy',
-      'terms',
-      'trust',
-      'not-found',
-    ];
-    if (validPages.includes(pageKey)) {
-      return { page: pageKey, itemId };
+    if (VALID_PAGES.includes(pageKey)) {
+      return { page: pageKey, itemId, queryParams };
     }
-    return { page: 'not-found' };
+    return { page: 'not-found', queryParams };
   };
 
   const initialRoute = parseRouteFromLocation();
   const [currentPage, setCurrentPage] = useState<PageRoute>(initialRoute.page);
   const [selectedItemId, setSelectedItemId] = useState<string | undefined>(initialRoute.itemId);
+  const [queryParams, setQueryParams] = useState<Record<string, string>>(initialRoute.queryParams);
+  const [storedReferralCode, setStoredReferralCode] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    return initialRoute.queryParams.ref || window.sessionStorage.getItem('tatashi_ref_code') || '';
+  });
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
 
-  // Sync route on popstate / hashchange (browser forward/back buttons)
+  // Capture referral attribution (?ref=...) and track referral_clicked once per session/code
+  useEffect(() => {
+    const ref = (queryParams.ref || '').trim().toUpperCase();
+    if (ref) {
+      setStoredReferralCode(ref);
+      try {
+        window.sessionStorage.setItem('tatashi_ref_code', ref);
+        const trackedKey = `tatashi_ref_clicked_${ref}`;
+        if (!window.sessionStorage.getItem(trackedKey)) {
+          window.sessionStorage.setItem(trackedKey, '1');
+          analytics.trackCommercialEvent('referral_clicked', {
+            path: window.location.pathname,
+            referralCode: ref,
+          });
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [queryParams.ref]);
+
+  // Sync route on browser back/forward navigation
   useEffect(() => {
     const handleLocationChange = () => {
       const route = parseRouteFromLocation();
       setCurrentPage(route.page);
       setSelectedItemId(route.itemId);
+      setQueryParams(route.queryParams);
     };
 
     window.addEventListener('popstate', handleLocationChange);
@@ -87,6 +141,7 @@ export default function App() {
       window.removeEventListener('hashchange', handleLocationChange);
     };
   }, []);
+
   const [isDarkMode, setIsDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('theme-mode');
@@ -96,7 +151,6 @@ export default function App() {
     return false;
   });
 
-  // Handle dark mode DOM class and localStorage persistence
   useEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark');
@@ -109,7 +163,6 @@ export default function App() {
     }
   }, [isDarkMode]);
 
-  // Global keyboard shortcuts (Cmd+K / Ctrl+K for search) and performance initialization
   useEffect(() => {
     initPerformanceMonitoring();
 
@@ -117,7 +170,10 @@ export default function App() {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         setIsSearchOpen((prev) => !prev);
-      } else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
+      } else if (
+        e.key === '/' &&
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)
+      ) {
         e.preventDefault();
         setIsSearchOpen(true);
       }
@@ -127,20 +183,22 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Update route-specific SEO metadata dynamically and track anonymous page view
   useEffect(() => {
     const seo = getRouteSeo(currentPage, selectedItemId);
     applySeoMeta(seo);
     analytics.trackPageView(currentPage, seo.title);
   }, [currentPage, selectedItemId]);
 
-
-  const handleNavigate = (page: PageRoute, itemId?: string) => {
+  const handleNavigate = (
+    page: PageRoute,
+    itemId?: string,
+    nextQueryParams: Record<string, string> = {}
+  ) => {
     setIsNavigating(true);
     setCurrentPage(page);
     setSelectedItemId(itemId);
+    setQueryParams(nextQueryParams);
 
-    // Track product signals anonymously
     if (itemId) {
       if (page === 'builds' || page === 'build-detail') {
         const project = PROJECTS.find((p) => p.id === itemId || p.slug === itemId);
@@ -152,16 +210,22 @@ export default function App() {
     }
 
     if (typeof window !== 'undefined') {
-      const hash = page === 'home' ? '' : `#${page}${itemId ? `/${itemId}` : ''}`;
-      if (window.location.hash !== hash) {
-        window.history.pushState(null, '', hash || window.location.pathname);
+      const basePath = page === 'home' ? '/' : `/${page}${itemId ? `/${itemId}` : ''}`;
+      const qs = new URLSearchParams();
+      Object.entries(nextQueryParams).forEach(([k, v]) => {
+        if (v) qs.set(k, v);
+      });
+      const targetUrl = qs.toString() ? `${basePath}?${qs.toString()}` : basePath;
+      const currentUrl = `${window.location.pathname}${window.location.search}`;
+      if (currentUrl !== targetUrl || window.location.hash) {
+        window.history.pushState(null, '', targetUrl);
       }
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(() => {
       setIsNavigating(false);
-    }, 360);
+    }, 300);
   };
 
   const toggleTheme = () => {
@@ -169,18 +233,16 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBFBFA] dark:bg-[#0E0F12] text-neutral-900 dark:text-neutral-100 transition-colors duration-200 overflow-x-hidden w-full">
+    <div className="min-h-screen flex flex-col bg-[#F9F9F8] dark:bg-[#0B0C0E] text-[#111214] dark:text-[#F3F4F6] transition-colors duration-200 overflow-x-hidden w-full">
       <RouteProgressBar isNavigating={isNavigating} />
-      
-      {/* Accessible Skip to Content Link */}
+
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-neutral-900 focus:text-white dark:focus:bg-white dark:focus:text-neutral-950 focus:rounded-xl focus:shadow-xl focus:font-mono-code focus:text-xs focus:ring-2 focus:ring-emerald-500"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#111214] focus:text-white dark:focus:bg-white dark:focus:text-[#0B0C0E] focus:rounded-lg focus:shadow-lg focus:text-xs focus:font-medium"
       >
         Skip to main content
       </a>
 
-      {/* Top Header Navigation */}
       <Header
         currentPage={currentPage}
         onNavigate={handleNavigate}
@@ -190,8 +252,7 @@ export default function App() {
         onToggleTheme={toggleTheme}
       />
 
-      {/* Main Content Area guarded by ErrorBoundary */}
-      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 min-w-0 pb-16 md:pb-8">
+      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 min-w-0 pb-16 md:pb-12">
         <ErrorBoundary>
           {currentPage === 'home' && (
             <HomeView
@@ -199,6 +260,26 @@ export default function App() {
               onOpenContact={() => setIsContactOpen(true)}
             />
           )}
+
+          {currentPage === 'tatashi' && <TatashiView onNavigate={handleNavigate} />}
+
+          {currentPage === 'pricing' && <PricingView onNavigate={handleNavigate} />}
+
+          {currentPage === 'early-access' && (
+            <EarlyAccessView
+              initialPlan={queryParams.plan}
+              initialMode={queryParams.mode}
+              initialReferralCode={queryParams.ref || storedReferralCode}
+              isDarkMode={isDarkMode}
+              onNavigate={handleNavigate}
+            />
+          )}
+
+          {currentPage === 'success' && (
+            <SuccessView queryParams={queryParams} onNavigate={handleNavigate} />
+          )}
+
+          {currentPage === 'admin' && <AdminView onNavigate={handleNavigate} />}
 
           {currentPage === 'about' && (
             <AboutView
@@ -228,21 +309,13 @@ export default function App() {
             />
           )}
 
-          {currentPage === 'contact' && (
-            <ContactView onNavigate={handleNavigate} />
-          )}
+          {currentPage === 'contact' && <ContactView onNavigate={handleNavigate} />}
 
-          {currentPage === 'journey' && (
-            <JourneyView onNavigate={handleNavigate} />
-          )}
+          {currentPage === 'journey' && <JourneyView onNavigate={handleNavigate} />}
 
-          {currentPage === 'now' && (
-            <NowView onNavigate={handleNavigate} />
-          )}
+          {currentPage === 'now' && <NowView onNavigate={handleNavigate} />}
 
-          {currentPage === 'resources' && (
-            <ResourcesView onNavigate={handleNavigate} />
-          )}
+          {currentPage === 'resources' && <ResourcesView onNavigate={handleNavigate} />}
 
           {currentPage === 'privacy' && (
             <PrivacyView
@@ -274,25 +347,21 @@ export default function App() {
         </ErrorBoundary>
       </main>
 
-      {/* Understated Editorial Footer */}
       <Footer
         onNavigate={handleNavigate}
         onOpenContact={() => setIsContactOpen(true)}
       />
 
-      {/* Global Command Palette Search */}
       <GlobalSearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         onNavigate={handleNavigate}
       />
 
-      {/* Global Contact Drawer/Modal */}
       <ContactModal
         isOpen={isContactOpen}
         onClose={() => setIsContactOpen(false)}
       />
-
     </div>
   );
 }

@@ -32,7 +32,6 @@ export const StickyMobileCta: React.FC<StickyMobileCtaProps> = ({
     if (isDismissed) return;
 
     const handleScroll = () => {
-      // Trigger only after user has scrolled down past the top viewport (>= 280px)
       const scrolled = window.scrollY > 280;
       setIsVisible(scrolled);
     };
@@ -62,32 +61,31 @@ export const StickyMobileCta: React.FC<StickyMobileCtaProps> = ({
       className="md:hidden fixed bottom-3 inset-x-3 z-30 animate-in fade-in slide-in-from-bottom-3 duration-200"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <div className="flex items-center justify-between gap-2 p-1.5 pl-3 rounded-2xl bg-neutral-900/95 dark:bg-neutral-900/95 text-white border border-neutral-800 shadow-2xl backdrop-blur-md">
-        
-        {/* Clickable primary action area - Fitts's Law thumb-optimized minimum 44px height */}
+      <div className="flex items-center justify-between gap-2 p-1.5 pl-3.5 rounded-xl bg-[#111214] dark:bg-[#161920] text-white border border-neutral-800 shadow-lg">
         <button
+          type="button"
           onClick={onAction}
-          className="flex-1 flex items-center gap-2.5 min-h-[44px] text-left min-w-0 pr-1 focus:outline-none focus:ring-1 focus:ring-neutral-400 rounded-xl"
+          className="flex-1 flex items-center gap-2.5 min-h-[44px] text-left min-w-0 pr-1 rounded-lg"
         >
           {icon && <span className="shrink-0 text-neutral-400">{icon}</span>}
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold tracking-tight truncate flex items-center gap-1.5">
+            <div className="text-xs font-medium tracking-tight truncate flex items-center gap-1.5">
               <span>{actionText}</span>
               <ArrowRight className="w-3.5 h-3.5 text-neutral-400 shrink-0" aria-hidden="true" />
             </div>
             {hintText && (
-              <div className="text-[10px] font-mono-code text-neutral-400 truncate">
+              <div className="text-[11px] text-neutral-400 truncate">
                 {hintText}
               </div>
             )}
           </div>
         </button>
 
-        {/* Dismiss Button */}
         <button
+          type="button"
           onClick={handleDismiss}
           aria-label="Dismiss action"
-          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-neutral-400 hover:text-white active:bg-neutral-800 transition-colors shrink-0"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-neutral-400 hover:text-white active:bg-neutral-800 transition-colors shrink-0"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>

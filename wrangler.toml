@@ -1,0 +1,13 @@
+name = "eddiprince-com"
+compatibility_date = "2026-09-01"
+pages_build_output_dir = "dist"
+
+# Bind your provisioned Cloudflare D1 database before deploying:
+# 1. npx wrangler d1 create eddiprince-commercial
+# 2. Replace database_id below with the returned UUID
+# 3. npx wrangler d1 migrations apply eddiprince-commercial --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "eddiprince-commercial"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"

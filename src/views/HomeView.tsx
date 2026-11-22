@@ -1,673 +1,283 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { PageRoute } from '../types';
-import { CURRENTLY, PROJECTS, FIELD_NOTES, JOURNEY_MILESTONES, BELIEFS } from '../data/content';
-import { NewsletterSection } from '../components/NewsletterSection';
-import { EvidenceBadge } from '../components/EvidenceBadge';
-import { ProgressiveDisclosureCard } from '../components/ProgressiveDisclosureCard';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Layers,
-  Sparkles,
-  Compass,
-  MessageSquare,
-  Clock,
-  Calendar,
-  CheckCircle2,
-} from 'lucide-react';
+import { FIELD_NOTES } from '../data/content';
+import { EARLY_ACCESS_RESERVATION_NGN, TATASHI_PLANS, formatNgn } from '../data/plans';
+import { analytics } from '../services';
+import { ArrowRight } from 'lucide-react';
 
 interface HomeViewProps {
-  onNavigate: (page: PageRoute, itemId?: string) => void;
+  onNavigate: (page: PageRoute, itemId?: string, queryParams?: Record<string, string>) => void;
   onOpenContact?: () => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenContact }) => {
-  const featuredProject = PROJECTS[0]; // Tatashi Market (Flagship Build - Pareto 80/20)
-  const secondaryProjects = PROJECTS.slice(1, 3);
   const featuredNotes = FIELD_NOTES.slice(0, 3);
-  const recentMilestones = JOURNEY_MILESTONES.slice(0, 4);
 
-  // Dynamically compute the current active cycle to ensure month/year always stay current
-  const currentCycle = React.useMemo(() => {
-    const now = new Date();
-    const month = now.toLocaleDateString('en-US', { month: 'long' });
-    const year = now.getFullYear();
-    return `${month} ${year} Cycle`;
+  useEffect(() => {
+    analytics.trackCommercialEvent('landing_view', { path: '/' });
   }, []);
 
   return (
-    <div className="space-y-16 sm:space-y-20 py-4 sm:py-8">
+    <div className="space-y-20 sm:space-y-28 py-8 sm:py-14">
+      {/* Hero */}
+      <section id="identity" className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="lg:col-span-7 space-y-6">
+          <p className="text-sm font-medium text-[#0F766E] dark:text-[#34D399]">
+            EddiPRINCE · Commercial Pre-Launch
+          </p>
 
-      {/* =========================================================================
-          STAGE 1: IDENTITY (THE FIRST VIEWPORT)
-          Strictly answers:
-          1. Who is Eddi?
-          2. What does he do?
-          3. What is he doing now?
-          4. Where should I go next?
-          Layout:
-          - Responsive 12-column grid on desktop eliminating horizontal dead space
-          - Natural vertical pacing eliminating empty top/bottom voids
-          Applies: Hick's Law (≤ 2 hero actions), Fitts's Law (48px+ targets),
-                   Von Restorff Effect (isolated high-contrast action & live state beacon),
-                   Prägnanz (clean, balanced geometry).
-         ========================================================================= */}
-      <section
-        id="identity"
-        className="w-full pt-2 sm:pt-4 pb-2 sm:pb-4"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          
-          {/* Left Column: Primary Narrative, Actions & Page Outline (7 cols) */}
-          <div className="lg:col-span-7 space-y-6 sm:space-y-7">
-            {/* Live Status Beacon (Answers: What is he doing now? - Von Restorff Isolation) */}
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono-code bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 shadow-xs backdrop-blur-xs transition-colors">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                </span>
-                <span className="font-semibold uppercase tracking-wider text-[10px]">Active Sprint</span>
-                <span className="text-emerald-400 dark:text-emerald-600">•</span>
-                <span>{currentCycle}</span>
-              </div>
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-semibold text-[#111214] dark:text-white tracking-tight leading-[1.08]">
+            Tatashi Market: structured operations and verified trade for independent merchants.
+          </h1>
 
-              <span className="text-xs font-mono-code text-neutral-400 hidden sm:inline">
-                Zero-State Documented Daily
-              </span>
-            </div>
+          <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-2xl">
+            Built by David Abbah Innocent (EddiPRINCE) to replace scattered WhatsApp order chats, paper credit notebooks, and unverified transfers with unified inventory, POS credit ledgers, and cross-border trade workflows.
+          </p>
 
-            {/* Identity & Mission (Answers: Who is Eddi? What is he building? What is the site?) */}
-            <div className="space-y-3 sm:space-y-4">
-              <h1 className="font-serif-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-neutral-900 dark:text-neutral-50 tracking-tight leading-[1.02] break-words">
-                EddiPRINCE
-              </h1>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+            <button
+              type="button"
+              id="hero-action-early-access"
+              onClick={() => onNavigate('early-access')}
+              className="min-h-[48px] px-6 py-3 rounded-lg bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] font-medium text-sm inline-flex items-center justify-center gap-2 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>Reserve Early Access</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
 
-              <p className="font-serif-display text-xl sm:text-2xl md:text-3xl text-neutral-700 dark:text-neutral-200 leading-snug break-words">
-                Software builder, systems thinker, and founder documenting the journey from zero.
-              </p>
+            <button
+              type="button"
+              id="hero-action-explore-tatashi"
+              onClick={() => onNavigate('tatashi')}
+              className="min-h-[48px] px-6 py-3 rounded-lg border border-neutral-300 dark:border-neutral-700 text-[#111214] dark:text-neutral-100 font-medium text-sm inline-flex items-center justify-center gap-2 hover:bg-neutral-100 dark:hover:bg-neutral-800/60 transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>Explore Tatashi Market</span>
+            </button>
+          </div>
+        </div>
 
-              <p className="text-sm sm:text-base md:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-2xl font-sans-body">
-                Personal digital headquarters and public archive. Documenting software architectures, day-zero learning and sharing, commerce systems from scratch, exploring technology, AI, and systems from the ground up.
-              </p>
-            </div>
-
-            {/* Exactly Two Primary Hero Actions (Hick's Law, Fitts's Law, Von Restorff Effect, Pareto 80/20) */}
-            <div className="pt-2">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-                {/* Primary Action 1 (Von Restorff High Contrast, Fitts's Law 48px Target) */}
-                <button
-                  id="hero-action-explore-work"
-                  onClick={() => onNavigate('builds')}
-                  className="w-full sm:w-auto min-h-[48px] px-6 py-3.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-medium text-sm flex items-center justify-center gap-2 hover:bg-neutral-800 dark:hover:bg-neutral-100 active:scale-[0.98] transition-all shadow-sm group focus:outline-none focus:ring-2 focus:ring-neutral-400"
-                >
-                  <Layers className="w-4 h-4 text-neutral-300 dark:text-neutral-700" aria-hidden="true" />
-                  <span>Explore the work</span>
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                </button>
-
-                {/* Secondary Action 2 (Hick's Law Complementary Pair, Fitts's Law Target) */}
-                <button
-                  id="hero-action-read-journey"
-                  onClick={() => onNavigate('journey')}
-                  className="w-full sm:w-auto min-h-[48px] px-6 py-3.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900/60 text-neutral-800 dark:text-neutral-200 font-medium text-sm flex items-center justify-center gap-2 hover:border-neutral-400 dark:hover:border-neutral-600 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 active:scale-[0.98] transition-all focus:outline-none focus:ring-2 focus:ring-neutral-400"
-                >
-                  <Compass className="w-4 h-4 text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
-                  <span>Read the journey</span>
-                </button>
-              </div>
-            </div>
+        {/* Commercial Summary Sheet */}
+        <div className="lg:col-span-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121418] p-6 sm:p-7">
+          <div className="flex items-center justify-between pb-4 border-b border-neutral-200/80 dark:border-neutral-800">
+            <span className="text-sm font-semibold text-[#111214] dark:text-neutral-100">
+              Early-access overview
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('pricing')}
+              className="text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-[#111214] dark:hover:text-white underline underline-offset-4"
+            >
+              Compare plans
+            </button>
           </div>
 
-          {/* Right Column: Live Context & Operating Ethos (5 cols) */}
-          <div className="lg:col-span-5 space-y-4">
-            {/* Live Focus Dispatch Card */}
-            <div className="p-4 sm:p-5 rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-white/70 dark:bg-[#121418]/70 shadow-xs space-y-4">
-              <div className="flex items-center justify-between text-xs font-mono-code border-b border-neutral-200/60 dark:border-neutral-800/60 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span className="text-neutral-700 dark:text-neutral-300 uppercase tracking-wider font-semibold">
-                    Live Focus Dispatch
-                  </span>
-                </div>
-                <button
-                  onClick={() => onNavigate('now')}
-                  className="min-h-[32px] px-2 py-0.5 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors underline-offset-4 hover:underline flex items-center gap-1"
-                >
-                  <span>/now page</span>
-                  <ArrowUpRight className="w-3 h-3" />
-                </button>
-              </div>
+          <dl className="divide-y divide-neutral-200/80 dark:divide-neutral-800/80 text-sm">
+            <div className="py-4 space-y-1">
+              <dt className="font-medium text-[#111214] dark:text-neutral-100">
+                Three monthly plans
+              </dt>
+              <dd className="text-neutral-600 dark:text-neutral-400 leading-relaxed tabular-nums">
+                Starter ({formatNgn(4900)}), Growth ({formatNgn(9900)}), and Business ({formatNgn(19900)}).
+              </dd>
+            </div>
 
-              <div className="space-y-3.5 text-sm">
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-mono-code text-neutral-400">
-                    <span>01 / FLAGSHIP BUILD</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">ACTIVE</span>
+            <div className="py-4 space-y-1">
+              <dt className="font-medium text-[#111214] dark:text-neutral-100">
+                Optional {formatNgn(EARLY_ACCESS_RESERVATION_NGN)} reservation
+              </dt>
+              <dd className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                Priority onboarding deposit credited in full toward your first subscription invoice.
+              </dd>
+            </div>
+
+            <div className="py-4 space-y-1">
+              <dt className="font-medium text-[#111214] dark:text-neutral-100">
+                Free waitlist option
+              </dt>
+              <dd className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                Register interest without payment or card details.
+              </dd>
+            </div>
+          </dl>
+
+          <div className="pt-4 border-t border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between text-xs text-neutral-500">
+            <span>Paystack verified checkout</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('about')}
+              className="font-medium text-[#111214] dark:text-neutral-200 hover:underline underline-offset-4"
+            >
+              Founder profile →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing Preview */}
+      <section className="border-t border-neutral-200 dark:border-neutral-800 pt-14 space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <p className="text-sm font-medium text-neutral-500">
+              Commercial Plans
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#111214] dark:text-white tracking-tight">
+              Pre-launch pricing hypotheses
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('pricing')}
+            className="text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:text-[#111214] dark:hover:text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          >
+            <span>Compare full plan limits</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          {TATASHI_PLANS.map((plan) => {
+            const isFeatured = plan.slug === 'growth';
+            return (
+              <div
+                key={plan.slug}
+                className={`p-6 sm:p-7 rounded-xl border bg-white dark:bg-[#121418] flex flex-col justify-between space-y-6 ${
+                  isFeatured
+                    ? 'border-[#111214] dark:border-neutral-200'
+                    : 'border-neutral-200 dark:border-neutral-800'
+                }`}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-[#111214] dark:text-neutral-100">
+                      {plan.name}
+                    </span>
+                    {isFeatured && (
+                      <span className="text-xs font-medium text-[#0F766E] dark:text-[#34D399]">
+                        Primary Focus
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-display text-3xl sm:text-4xl font-semibold text-[#111214] dark:text-white tabular-nums tracking-tight">
+                      {formatNgn(plan.monthlyPriceNgn)}
+                    </span>
+                    <span className="text-sm text-neutral-500">/month</span>
+                  </div>
+
+                  <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                    {plan.summary}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-neutral-100 dark:border-neutral-800/80 space-y-3">
+                  <div className="text-xs text-neutral-500">
+                    {plan.limits.skuLimit} · {plan.limits.teamSeats}
                   </div>
                   <button
-                    onClick={() => onNavigate('builds', CURRENTLY.buildingProjectId)}
-                    className="font-medium text-neutral-900 dark:text-neutral-100 hover:underline text-left block"
+                    type="button"
+                    onClick={() => {
+                      analytics.trackCommercialEvent('plan_selected', {
+                        path: '/',
+                        planSlug: plan.slug,
+                      });
+                      onNavigate('early-access', undefined, { plan: plan.slug });
+                    }}
+                    className={`w-full min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors ${
+                      isFeatured
+                        ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] hover:bg-neutral-800 dark:hover:bg-neutral-200'
+                        : 'border border-neutral-300 dark:border-neutral-700 text-[#111214] dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800/60'
+                    }`}
                   >
-                    {CURRENTLY.building}
+                    <span>Select {plan.name}</span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                    {CURRENTLY.buildingDetail}
-                  </p>
-                </div>
-
-                <div className="space-y-1 pt-2 border-t border-neutral-100 dark:border-neutral-800/60">
-                  <div className="text-[11px] font-mono-code text-neutral-400">
-                    02 / COGNITIVE LEVERAGE
-                  </div>
-                  <p className="font-medium text-neutral-900 dark:text-neutral-100">
-                    {CURRENTLY.learning}
-                  </p>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                    {CURRENTLY.learningDetail}
-                  </p>
-                </div>
-
-                <div className="space-y-1 pt-2 border-t border-neutral-100 dark:border-neutral-800/60">
-                  <div className="text-[11px] font-mono-code text-neutral-400">
-                    03 / EXPLORATION
-                  </div>
-                  <p className="font-medium text-neutral-900 dark:text-neutral-100">
-                    {CURRENTLY.exploring}
-                  </p>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                    {CURRENTLY.exploringDetail}
-                  </p>
                 </div>
               </div>
-            </div>
-
-            {/* Operating Ethos Card */}
-            <div className="p-4 rounded-xl border border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-[#121418]/40 space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-mono-code text-neutral-400">
-                <span className="uppercase tracking-wider font-semibold text-neutral-500 dark:text-neutral-400">Operating Ethos</span>
-                <span>Zero-State Rule</span>
-              </div>
-              <p className="text-xs sm:text-sm italic font-serif-display text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                "{BELIEFS[1]?.principle || 'Intellectual honesty over synthetic prestige.'}"
-              </p>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                {BELIEFS[1]?.explanation || 'Embracing the zero state is the only way to build enduring competence.'}
-              </p>
-              <div className="pt-1">
-                <button
-                  onClick={() => onNavigate('about')}
-                  className="text-xs font-mono-code text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 flex items-center gap-1 hover:underline underline-offset-4"
-                >
-                  <span>Read Foundations & Beliefs</span>
-                  <ArrowRight className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
-          </div>
-
+            );
+          })}
         </div>
       </section>
 
-      {/* =========================================================================
-          STAGE 2: CURRENT STATE
-          Detailed live operational status across 4 foundational axes.
-          Grounded in verifiable reality.
-         ========================================================================= */}
-      <section id="current-state" className="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-12 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-          <div>
-            <span className="text-xs font-mono-code uppercase tracking-wider text-neutral-500">
-              02 / Real-Time Pulse
-            </span>
-            <h2 className="font-serif-display text-3xl sm:text-4xl text-neutral-900 dark:text-neutral-50">
-              Current State (/now)
-            </h2>
+      {/* Founder Writing & Direct Contact */}
+      <section className="border-t border-neutral-200 dark:border-neutral-800 pt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+        <div className="lg:col-span-7 space-y-6">
+          <div className="flex items-baseline justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-neutral-500">
+                Engineering &amp; Founder Notes
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#111214] dark:text-white tracking-tight">
+                Building notes from day zero
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('notes')}
+              className="text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:text-[#111214] dark:hover:text-white inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              <span>All notes</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
-          <button
-            onClick={() => onNavigate('now')}
-            className="text-xs font-mono-code text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors flex items-center gap-1"
-          >
-            <span>View complete /now page</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
 
-        <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
-          Inspired by Derek Sivers, this section tracks what actively occupies my attention and engineering bandwidth right now.
-        </p>
-
-        {/* 4 Core Axes of Current State */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
-          <div className="p-4 sm:p-5 rounded-xl border border-neutral-200/80 dark:border-neutral-800/90 bg-white/40 dark:bg-[#121418]/40 space-y-2">
-            <span className="text-xs font-mono-code text-neutral-400">01. Building</span>
-            <h3 className="font-serif-display text-xl text-neutral-900 dark:text-neutral-100">
+          <div className="divide-y divide-neutral-200 dark:divide-neutral-800 border-t border-b border-neutral-200 dark:border-neutral-800">
+            {featuredNotes.map((note) => (
               <button
-                onClick={() => onNavigate('builds', CURRENTLY.buildingProjectId)}
-                className="hover:underline text-left inline-flex min-h-[32px] items-center"
+                key={note.id}
+                type="button"
+                onClick={() => onNavigate('notes', note.slug)}
+                className="w-full text-left py-5 group flex items-start justify-between gap-4 hover:bg-neutral-100/50 dark:hover:bg-neutral-900/40 px-2 -mx-2 rounded-lg transition-colors"
               >
-                {CURRENTLY.building}
-              </button>
-            </h3>
-            <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              {CURRENTLY.buildingDetail}
-            </p>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-xl border border-neutral-200/80 dark:border-neutral-800/90 bg-white/40 dark:bg-[#121418]/40 space-y-2">
-            <span className="text-xs font-mono-code text-neutral-400">02. Learning</span>
-            <h3 className="font-serif-display text-xl text-neutral-900 dark:text-neutral-100 min-h-[32px] flex items-center">
-              {CURRENTLY.learning}
-            </h3>
-            <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              {CURRENTLY.learningDetail}
-            </p>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-xl border border-neutral-200/80 dark:border-neutral-800/90 bg-white/40 dark:bg-[#121418]/40 space-y-2">
-            <span className="text-xs font-mono-code text-neutral-400">03. Exploring</span>
-            <h3 className="font-serif-display text-xl text-neutral-900 dark:text-neutral-100 min-h-[32px] flex items-center">
-              {CURRENTLY.exploring}
-            </h3>
-            <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              {CURRENTLY.exploringDetail}
-            </p>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-xl border border-neutral-200/80 dark:border-neutral-800/90 bg-white/40 dark:bg-[#121418]/40 space-y-2">
-            <span className="text-xs font-mono-code text-neutral-400">04. Writing</span>
-            <h3 className="font-serif-display text-xl text-neutral-900 dark:text-neutral-100">
-              <button
-                onClick={() => onNavigate('notes', 'the-zero-state')}
-                className="hover:underline text-left inline-flex min-h-[32px] items-center"
-              >
-                {CURRENTLY.writingAbout}
-              </button>
-            </h3>
-            <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              {CURRENTLY.writingAboutDetail}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          STAGE 3: WORK
-          Pareto Principle (80/20): Elevate the flagship architecture that carries
-          80% of technical weight (Tatashi Market), followed by gateway to all builds.
-         ========================================================================= */}
-      <section id="work" className="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-12 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-          <div>
-            <span className="text-xs font-mono-code uppercase tracking-wider text-neutral-500">
-              03 / Flagship Systems
-            </span>
-            <h2 className="font-serif-display text-3xl sm:text-4xl text-neutral-900 dark:text-neutral-50">
-              Selected Work
-            </h2>
-          </div>
-          <button
-            onClick={() => onNavigate('builds')}
-            className="min-h-[40px] text-xs font-mono-code text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors flex items-center gap-1"
-          >
-            <span>All systems in Builds archive ({PROJECTS.length})</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* The 80/20 Flagship Card: Progressive Disclosure Card */}
-        {featuredProject && (
-          <ProgressiveDisclosureCard
-            id="home-featured-flagship"
-            level1={{
-              title: featuredProject.title,
-              summary: featuredProject.tagline,
-              state: {
-                label: 'Flagship Build 01 • Early Development',
-                badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
-                evidenceLevel: featuredProject.evidenceLevel || 'HYPOTHESIS',
-              },
-              primaryAction: {
-                label: 'Read Full Architecture Specification',
-                onClick: () => onNavigate('builds', featuredProject.id),
-                ariaLabel: `Read architecture specification for ${featuredProject.title}`,
-              },
-            }}
-            level2={{
-              tags: featuredProject.technologies,
-              metadata: [
-                { label: 'Initiated', value: featuredProject.dateStarted },
-                { label: 'Domain', value: featuredProject.category },
-                { label: 'Current Phase', value: featuredProject.currentStage },
-              ],
-              relatedWorkCount: 2,
-              relatedWorkLabel: 'Connected essays & experiments',
-            }}
-            level3={{
-              methodology: 'Domain-driven design and finite state machine formalization prior to writing code. Focuses on escrow settlement mechanics and fraud reduction under low-bandwidth internet environments.',
-              technicalDetails: (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="p-3 rounded-lg bg-white/70 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-neutral-700/60 space-y-1">
-                      <span className="text-[11px] font-mono-code uppercase text-neutral-500 font-semibold block">
-                        Real-World Friction
-                      </span>
-                      <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                        {featuredProject.problem}
-                      </p>
-                    </div>
-                    <div className="p-3 rounded-lg bg-white/70 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-neutral-700/60 space-y-1">
-                      <span className="text-[11px] font-mono-code uppercase text-neutral-500 font-semibold block">
-                        Architectural Thesis
-                      </span>
-                      <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                        {featuredProject.vision}
-                      </p>
-                    </div>
+                <div className="space-y-1.5 min-w-0">
+                  <div className="text-xs text-neutral-500">
+                    {note.publicationDate} · {note.readingTime}
                   </div>
+                  <div className="font-editorial text-xl font-medium text-[#111214] dark:text-neutral-100 group-hover:underline underline-offset-4">
+                    {note.title}
+                  </div>
+                  <p className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed">
+                    {note.summary}
+                  </p>
                 </div>
-              ),
-              evidenceNotes: 'Pre-code domain specification. All diagrams and contracts represent working architectural hypotheses intended to de-risk capital and operational commitments.',
-              archiveLinks: [
-                {
-                  label: 'Field Note: Architectural Foundations',
-                  onClick: () => onNavigate('notes', 'architectural-foundations'),
-                },
-                {
-                  label: 'Lab Experiment: Offline Sync Spike',
-                  onClick: () => onNavigate('lab', 'exp-01-sqlite-wasm'),
-                },
-              ],
-            }}
-          />
-        )}
-
-        {/* Secondary Builds (Compact preview of remaining systems) */}
-        {secondaryProjects.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 pt-2">
-            {secondaryProjects.map((p) => (
-              <div
-                key={p.id}
-                onClick={() => onNavigate('builds', p.id)}
-                className="p-4 sm:p-5 rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white/30 dark:bg-[#121418]/30 hover:border-neutral-400 dark:hover:border-neutral-700 transition-all cursor-pointer space-y-2 group active:scale-[0.99]"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono-code text-neutral-400 uppercase">
-                    System Build
-                  </span>
-                  <EvidenceBadge level={p.evidenceLevel} />
-                </div>
-                <h4 className="font-serif-display text-xl text-neutral-900 dark:text-neutral-100 group-hover:underline underline-offset-4">
-                  {p.title}
-                </h4>
-                <p className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed">
-                  {p.tagline}
-                </p>
-              </div>
+                <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:text-[#111214] dark:group-hover:text-white shrink-0 mt-1 transition-transform group-hover:translate-x-0.5" />
+              </button>
             ))}
           </div>
-        )}
-      </section>
-
-      {/* =========================================================================
-          STAGE 4: WRITING
-          Serial Position Effect (Primacy): Lead with the core manifesto ("The Zero State")
-          and foundational models.
-         ========================================================================= */}
-      <section id="writing" className="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-12 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-          <div>
-            <span className="text-xs font-mono-code uppercase tracking-wider text-neutral-500">
-              04 / Field Notes & Theory
-            </span>
-            <h2 className="font-serif-display text-3xl sm:text-4xl text-neutral-900 dark:text-neutral-50">
-              Selected Writing
-            </h2>
-          </div>
-          <button
-            onClick={() => onNavigate('notes')}
-            className="text-xs font-mono-code text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors flex items-center gap-1"
-          >
-            <span>All field notes archive ({FIELD_NOTES.length})</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
 
-        <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
-          Essays deconstructing the realities of building from scratch, systems engineering, and mental models for long-horizon compounding.
-        </p>
-
-        {/* Selected Field Notes Grid */}
-        <div className="divide-y divide-neutral-200/80 dark:divide-neutral-800/80">
-          {featuredNotes.map((note, index) => (
-            <article
-              key={note.id}
-              onClick={() => onNavigate('notes', note.slug)}
-              className="py-6 sm:py-7 group cursor-pointer space-y-2.5 transition-colors"
-            >
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono-code text-neutral-400">
-                <span className="text-neutral-900 dark:text-neutral-200 font-medium">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1">
-                  <Calendar className="w-3 h-3" />
-                  {note.publicationDate}
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1">
-                  <Clock className="w-3 h-3" />
-                  {note.readingTime}
-                </span>
-                <span>•</span>
-                <span className="uppercase px-1.5 py-0.5 rounded text-[10px] bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
-                  {note.category}
-                </span>
-              </div>
-
-              <h3 className="font-serif-display text-2xl sm:text-3xl text-neutral-900 dark:text-neutral-100 group-hover:underline underline-offset-4">
-                {note.title}
-              </h3>
-
-              <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-3xl leading-relaxed">
-                {note.summary}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* =========================================================================
-          STAGE 5: JOURNEY
-          The verified empirical timeline documenting real learning from day zero.
-          Displays honest evidence levels without synthetic claims.
-         ========================================================================= */}
-      <section id="journey" className="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-12 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-          <div>
-            <span className="text-xs font-mono-code uppercase tracking-wider text-neutral-500">
-              05 / Trajectory & Milestones
-            </span>
-            <h2 className="font-serif-display text-3xl sm:text-4xl text-neutral-900 dark:text-neutral-50">
-              The Journey
-            </h2>
-          </div>
-          <button
-            onClick={() => onNavigate('journey')}
-            className="text-xs font-mono-code text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors flex items-center gap-1"
-          >
-            <span>Full chronological journey archive</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
-          Chronological record of technical breakthroughs, architectural pivots, and honest empirical spikes from the zero state onward.
-        </p>
-
-        {/* Milestone Chronology Cards */}
-        <div className="space-y-4">
-          {recentMilestones.map((m) => (
-            <div
-              key={m.id}
-              className="p-5 sm:p-6 rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white/40 dark:bg-[#121418]/40 space-y-2.5 transition-all"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono-code text-neutral-400">{m.formattedMonth}</span>
-                  <span className="text-neutral-300 dark:text-neutral-700">•</span>
-                  <span className="text-xs font-mono-code text-neutral-500 uppercase tracking-wider text-[11px]">
-                    {m.type.replace('_', ' ')}
-                  </span>
-                </div>
-                <EvidenceBadge level={m.evidenceLevel} />
-              </div>
-
-              <h3 className="font-serif-display text-xl sm:text-2xl text-neutral-900 dark:text-neutral-100">
-                {m.title}
-              </h3>
-
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-3xl">
-                {m.description}
-              </p>
-
-              {m.context && (
-                <p className="text-xs font-mono-code text-neutral-500 dark:text-neutral-400 pt-1 border-t border-neutral-100 dark:border-neutral-800/60">
-                  <span className="font-semibold text-neutral-700 dark:text-neutral-300">Context:</span> {m.context}
-                </p>
-              )}
-
-              {m.relatedRoute && (
-                <div className="pt-2">
-                  <button
-                    onClick={() => onNavigate(m.relatedRoute!.page, m.relatedRoute!.id)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-900 dark:text-neutral-200 hover:underline"
-                  >
-                    <span>{m.relatedRoute.label}</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* =========================================================================
-          STAGE 6: CONTINUATION
-          Serial Position Effect (Recency): Keep the connection compounding.
-          Newsletter dispatch, direct communication prompt, and fast archive directory.
-         ========================================================================= */}
-      <section id="continuation" className="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-12 space-y-12">
-        <div className="space-y-2">
-          <span className="text-xs font-mono-code uppercase tracking-wider text-neutral-500">
-            06 / Continuation & Contact
-          </span>
-          <h2 className="font-serif-display text-3xl sm:text-4xl text-neutral-900 dark:text-neutral-50">
-            Stay Connected
-          </h2>
-          <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
-            Follow along as systems are designed, tested, and shipped. No vanity metrics or synthetic promotions.
-          </p>
-        </div>
-
-        {/* Dispatch Newsletter Subscription Component */}
-        <NewsletterSection />
-
-        {/* Direct Communication Prompt */}
-        <div className="p-4 sm:p-6 md:p-8 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-[#121418]/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-xl">
-            <span className="text-xs font-mono-code uppercase tracking-wider text-neutral-500">
-              Direct Feedback & Collaboration
-            </span>
-            <h3 className="font-serif-display text-xl sm:text-2xl text-neutral-900 dark:text-neutral-100 break-words">
-              Have thoughts on an architecture or want to talk systems?
+        <div className="lg:col-span-5 rounded-xl bg-[#F2F2EF] dark:bg-[#14161B] p-6 sm:p-8 space-y-5 self-start">
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-neutral-500">
+              Direct Founder Channel
+            </p>
+            <h3 className="font-display text-2xl font-semibold text-[#111214] dark:text-white tracking-tight">
+              Questions about Tatashi Market or early access?
             </h3>
-            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              I reply to every thoughtful inquiry regarding distributed systems, emerging market commerce, or building in public.
+            <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              Reach out directly for merchant onboarding questions, trade workflow feedback, or architecture inquiries.
             </p>
           </div>
-
-          <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
             {onOpenContact && (
               <button
+                type="button"
                 onClick={onOpenContact}
-                className="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 text-xs font-mono-code font-semibold uppercase tracking-wider hover:bg-neutral-800 dark:hover:bg-neutral-200 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm"
+                className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors whitespace-nowrap"
               >
-                <MessageSquare className="w-4 h-4" />
-                <span>Open Direct Contact</span>
+                Send a Message
               </button>
             )}
-
-            <a
-              href="mailto:davidabbahinnocent@gmail.com"
-              className="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs font-mono-code font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-center"
-            >
-              <span>davidabbahinnocent@gmail.com</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Fast Living Archive Directory Index */}
-        <div className="pt-4 sm:pt-6 space-y-3 sm:space-y-4">
-          <span className="text-xs font-mono-code uppercase tracking-wider text-neutral-500 font-semibold">
-            Explore All Archive Departments
-          </span>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 text-xs font-mono-code">
             <button
-              onClick={() => onNavigate('builds')}
-              className="p-3 min-h-[56px] rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white/40 dark:bg-[#121418]/40 hover:border-neutral-400 dark:hover:border-neutral-600 active:scale-[0.98] text-left transition-all flex flex-col justify-center"
+              type="button"
+              onClick={() => onNavigate('contact')}
+              className="min-h-[44px] px-5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-sm font-medium text-[#111214] dark:text-neutral-200 inline-flex items-center justify-center hover:bg-white dark:hover:bg-neutral-800 transition-colors whitespace-nowrap"
             >
-              <div className="text-neutral-900 dark:text-neutral-100 font-semibold">/builds</div>
-              <div className="text-neutral-500 text-[11px] truncate">Software Systems</div>
-            </button>
-
-            <button
-              onClick={() => onNavigate('notes')}
-              className="p-3 min-h-[56px] rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white/40 dark:bg-[#121418]/40 hover:border-neutral-400 dark:hover:border-neutral-600 active:scale-[0.98] text-left transition-all flex flex-col justify-center"
-            >
-              <div className="text-neutral-900 dark:text-neutral-100 font-semibold">/notes</div>
-              <div className="text-neutral-500 text-[11px] truncate">Field Notes</div>
-            </button>
-
-            <button
-              onClick={() => onNavigate('lab')}
-              className="p-3 min-h-[56px] rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white/40 dark:bg-[#121418]/40 hover:border-neutral-400 dark:hover:border-neutral-600 active:scale-[0.98] text-left transition-all flex flex-col justify-center"
-            >
-              <div className="text-neutral-900 dark:text-neutral-100 font-semibold">/lab</div>
-              <div className="text-neutral-500 text-[11px] truncate">Empirical Spikes</div>
-            </button>
-
-            <button
-              onClick={() => onNavigate('journey')}
-              className="p-3 min-h-[56px] rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white/40 dark:bg-[#121418]/40 hover:border-neutral-400 dark:hover:border-neutral-600 active:scale-[0.98] text-left transition-all flex flex-col justify-center"
-            >
-              <div className="text-neutral-900 dark:text-neutral-100 font-semibold">/journey</div>
-              <div className="text-neutral-500 text-[11px] truncate">Milestones</div>
-            </button>
-
-            <button
-              onClick={() => onNavigate('now')}
-              className="p-3 min-h-[56px] rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white/40 dark:bg-[#121418]/40 hover:border-neutral-400 dark:hover:border-neutral-600 active:scale-[0.98] text-left transition-all flex flex-col justify-center"
-            >
-              <div className="text-neutral-900 dark:text-neutral-100 font-semibold">/now</div>
-              <div className="text-neutral-500 text-[11px] truncate">Current Focus</div>
-            </button>
-
-            <button
-              onClick={() => onNavigate('resources')}
-              className="p-3 min-h-[56px] rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white/40 dark:bg-[#121418]/40 hover:border-neutral-400 dark:hover:border-neutral-600 active:scale-[0.98] text-left transition-all flex flex-col justify-center"
-            >
-              <div className="text-neutral-900 dark:text-neutral-100 font-semibold">/resources</div>
-              <div className="text-neutral-500 text-[11px] truncate">Curated Library</div>
+              Contact Details
             </button>
           </div>
         </div>
-
       </section>
-
     </div>
   );
 };

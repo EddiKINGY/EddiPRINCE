@@ -1,6 +1,6 @@
 /**
  * Analytics Domain Types & Events
- * Privacy-first event definitions: strictly anonymous signals with ZERO personally identifiable information (PII).
+ * Privacy-first event definitions for commercial validation & archive navigation.
  */
 
 export type AnalyticsProviderType = 'none' | 'plausible' | 'umami' | 'custom';
@@ -9,13 +9,22 @@ export interface AnalyticsConfig {
   provider: AnalyticsProviderType;
   domain?: string;
   apiHost?: string;
+  umamiWebsiteId?: string;
   enabled: boolean;
   honorDnt: boolean;
 }
 
-export interface BaseEventParams {
-  timestamp: number;
-}
+export type CommercialFunnelEventName =
+  | 'landing_view'
+  | 'tatashi_view'
+  | 'pricing_view'
+  | 'plan_selected'
+  | 'early_access_started'
+  | 'lead_registered'
+  | 'checkout_started'
+  | 'reservation_paid'
+  | 'referral_clicked'
+  | 'referral_converted';
 
 export interface PageViewEventParams {
   route: string;
@@ -49,10 +58,12 @@ export interface ContactSubmissionEventParams {
   deliveryChannel: 'api' | 'webhook' | 'local_fallback';
 }
 
-export interface NewsletterSubmissionEventParams {
-  sourceLocation: string;
-  success: boolean;
-  deliveryChannel: 'api' | 'webhook' | 'local_fallback';
+export interface CommercialEventParams {
+  path?: string;
+  planSlug?: string;
+  referralCode?: string;
+  commitmentType?: string;
+  source?: string;
 }
 
 export type AnalyticsEvent =
@@ -62,4 +73,4 @@ export type AnalyticsEvent =
   | { name: 'article_open'; params: ArticleOpenEventParams }
   | { name: 'search'; params: SearchEventParams }
   | { name: 'contact_submission'; params: ContactSubmissionEventParams }
-  | { name: 'newsletter_submission'; params: NewsletterSubmissionEventParams };
+  | { name: CommercialFunnelEventName; params: CommercialEventParams };

@@ -29,7 +29,7 @@ export const Spinner: React.FC<{ size?: 'sm' | 'md' | 'lg'; className?: string; 
   return (
     <div role="status" aria-label={label} className={`inline-flex items-center gap-2 ${className}`}>
       <span
-        className={`${sizeClasses[size]} rounded-full border-neutral-300 dark:border-neutral-700 border-t-neutral-900 dark:border-t-white animate-spin`}
+        className={`${sizeClasses[size]} rounded-full border-neutral-300 dark:border-neutral-700 border-t-[#111214] dark:border-t-white animate-spin`}
         aria-hidden="true"
       />
       <span className="sr-only">{label}</span>
@@ -40,7 +40,7 @@ export const Spinner: React.FC<{ size?: 'sm' | 'md' | 'lg'; className?: string; 
 export const PageHeaderSkeleton: React.FC = () => {
   return (
     <div className="space-y-4 py-4" aria-busy="true" aria-label="Loading header">
-      <Skeleton className="h-4 w-32 rounded-full" />
+      <Skeleton className="h-4 w-32" />
       <Skeleton className="h-10 w-3/4 max-w-md" />
       <Skeleton className="h-5 w-full max-w-xl" />
       <Skeleton className="h-5 w-2/3 max-w-lg" />
@@ -51,14 +51,14 @@ export const PageHeaderSkeleton: React.FC = () => {
 export const ProjectCardSkeleton: React.FC = () => {
   return (
     <div
-      className="p-5 sm:p-7 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white/40 dark:bg-[#121418]/40 space-y-4"
+      className="p-6 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121418] space-y-4"
       aria-busy="true"
       aria-label="Loading project item"
     >
       <div className="flex justify-between items-center">
         <div className="flex gap-2">
-          <Skeleton className="h-5 w-20 rounded" />
-          <Skeleton className="h-5 w-24 rounded" />
+          <Skeleton className="h-5 w-20" />
+          <Skeleton className="h-5 w-24" />
         </div>
         <Skeleton className="h-4 w-28" />
       </div>
@@ -66,9 +66,9 @@ export const ProjectCardSkeleton: React.FC = () => {
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-4/5" />
       <div className="pt-2 flex gap-2">
-        <Skeleton className="h-6 w-16 rounded" />
-        <Skeleton className="h-6 w-16 rounded" />
-        <Skeleton className="h-6 w-20 rounded" />
+        <Skeleton className="h-5 w-16" />
+        <Skeleton className="h-5 w-16" />
+        <Skeleton className="h-5 w-20" />
       </div>
     </div>
   );
@@ -77,7 +77,7 @@ export const ProjectCardSkeleton: React.FC = () => {
 export const ArticleCardSkeleton: React.FC = () => {
   return (
     <div
-      className="p-4 sm:p-6 rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white/40 dark:bg-[#121418]/40 space-y-3"
+      className="p-5 sm:p-6 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121418] space-y-3"
       aria-busy="true"
       aria-label="Loading article"
     >
@@ -88,8 +88,8 @@ export const ArticleCardSkeleton: React.FC = () => {
       <Skeleton className="h-6 w-3/4" />
       <Skeleton className="h-4 w-full" />
       <div className="flex gap-2 pt-2">
-        <Skeleton className="h-5 w-14 rounded" />
-        <Skeleton className="h-5 w-14 rounded" />
+        <Skeleton className="h-4 w-14" />
+        <Skeleton className="h-4 w-14" />
       </div>
     </div>
   );
@@ -126,9 +126,9 @@ export const BuildDetailSkeleton: React.FC = () => {
       <Skeleton className="h-12 w-2/3" />
       <Skeleton className="h-6 w-full" />
       <div className="flex gap-2 pt-2">
-        <Skeleton className="h-6 w-20 rounded" />
-        <Skeleton className="h-6 w-20 rounded" />
-        <Skeleton className="h-6 w-24 rounded" />
+        <Skeleton className="h-5 w-20" />
+        <Skeleton className="h-5 w-20" />
+        <Skeleton className="h-5 w-24" />
       </div>
       <div className="space-y-4 pt-4">
         <Skeleton className="h-8 w-1/3" />
@@ -150,7 +150,7 @@ export const RouteProgressBar: React.FC<{ isNavigating: boolean }> = ({ isNaviga
       aria-valuemax={100}
       className="fixed top-0 left-0 right-0 z-50 h-0.5 bg-neutral-200/50 dark:bg-neutral-800/50 overflow-hidden pointer-events-none"
     >
-      <div className="h-full bg-neutral-900 dark:bg-white animate-route-progress w-full" />
+      <div className="h-full bg-[#111214] dark:bg-white animate-route-progress w-full" />
     </div>
   );
 };

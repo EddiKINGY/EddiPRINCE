@@ -25,18 +25,103 @@ export function getRouteSeo(page: PageRoute, itemId?: string): RouteSeoMeta {
   switch (page) {
     case 'home':
       return {
-        title: 'EddiPRINCE — Building Ideas Into Systems',
-        description: 'Personal digital headquarters and public archive of EddiPRINCE. Documenting software architectures, day-zero learning, and commerce systems from scratch.',
+        title: 'EddiPRINCE — Tatashi Market & Founder Headquarters',
+        description: 'Founder headquarters of David Innocent (EddiPRINCE), featuring Tatashi Market: inventory, POS credit ledger, and verified cross-border trade infrastructure.',
         canonical: `${BASE_URL}/`,
-        ogTitle: 'EddiPRINCE — Building Ideas Into Systems',
-        ogDescription: 'Personal digital headquarters and public archive of EddiPRINCE. Documenting software architectures, day-zero learning, and commerce systems from scratch.',
+        ogTitle: 'EddiPRINCE — Tatashi Market & Founder Headquarters',
+        ogDescription: 'Founder headquarters of David Innocent (EddiPRINCE), featuring Tatashi Market: inventory, POS credit ledger, and verified cross-border trade infrastructure.',
         ogUrl: `${BASE_URL}/`,
         ogImage: `${BASE_URL}/og/og-home.jpg`,
-        ogImageAlt: 'EddiPRINCE — Building Ideas Into Systems',
-        twitterTitle: 'EddiPRINCE — Building Ideas Into Systems',
-        twitterDescription: 'Personal digital headquarters and public archive of EddiPRINCE. Documenting software architectures, day-zero learning, and commerce systems from scratch.',
+        ogImageAlt: 'EddiPRINCE — Tatashi Market & Founder Headquarters',
+        twitterTitle: 'EddiPRINCE — Tatashi Market & Founder Headquarters',
+        twitterDescription: 'Founder headquarters of David Innocent (EddiPRINCE), featuring Tatashi Market.',
         twitterImage: `${BASE_URL}/og/og-home.jpg`,
         twitterCard: 'summary_large_image',
+        author: DEFAULT_AUTHOR,
+      };
+
+    case 'tatashi':
+      return {
+        title: 'Tatashi Market — Product Overview | EddiPRINCE',
+        description: 'Connected inventory, POS & credit ledger, and verified cross-border commerce infrastructure for independent merchants.',
+        canonical: `${BASE_URL}/tatashi`,
+        ogTitle: 'Tatashi Market — Product Overview | EddiPRINCE',
+        ogDescription: 'Connected inventory, POS & credit ledger, and verified cross-border commerce infrastructure for independent merchants.',
+        ogUrl: `${BASE_URL}/tatashi`,
+        ogImage: `${BASE_URL}/og/og-project-tatashi-market.jpg`,
+        ogImageAlt: 'Tatashi Market — Product Overview',
+        twitterTitle: 'Tatashi Market — Product Overview | EddiPRINCE',
+        twitterDescription: 'Connected inventory, POS & credit ledger, and verified cross-border commerce infrastructure.',
+        twitterImage: `${BASE_URL}/og/og-project-tatashi-market.jpg`,
+        twitterCard: 'summary_large_image',
+        author: DEFAULT_AUTHOR,
+      };
+
+    case 'pricing':
+      return {
+        title: 'Pricing — Tatashi Market | EddiPRINCE',
+        description: 'Transparent pre-launch pricing hypotheses for Tatashi Market: Starter (₦4,900/mo), Growth (₦9,900/mo), and Business (₦19,900/mo).',
+        canonical: `${BASE_URL}/pricing`,
+        ogTitle: 'Pricing — Tatashi Market | EddiPRINCE',
+        ogDescription: 'Starter (₦4,900/mo), Growth (₦9,900/mo), and Business (₦19,900/mo) plans plus optional ₦2,000 early-access invoice credit.',
+        ogUrl: `${BASE_URL}/pricing`,
+        ogImage: `${BASE_URL}/og/og-project-tatashi-market.jpg`,
+        ogImageAlt: 'Tatashi Market Pricing Plans',
+        twitterTitle: 'Pricing — Tatashi Market | EddiPRINCE',
+        twitterDescription: 'Starter (₦4,900/mo), Growth (₦9,900/mo), and Business (₦19,900/mo).',
+        twitterImage: `${BASE_URL}/og/og-project-tatashi-market.jpg`,
+        twitterCard: 'summary_large_image',
+        author: DEFAULT_AUTHOR,
+      };
+
+    case 'early-access':
+      return {
+        title: 'Early Access Reservation — Tatashi Market | EddiPRINCE',
+        description: 'Register for Tatashi Market early access free or reserve priority launch onboarding with a ₦2,000 deposit credited toward your first invoice.',
+        canonical: `${BASE_URL}/early-access`,
+        ogTitle: 'Early Access — Tatashi Market | EddiPRINCE',
+        ogDescription: 'Join the Tatashi Market waitlist or reserve priority onboarding with a ₦2,000 first-invoice credit.',
+        ogUrl: `${BASE_URL}/early-access`,
+        ogImage: `${BASE_URL}/og/og-project-tatashi-market.jpg`,
+        ogImageAlt: 'Tatashi Market Early Access',
+        twitterTitle: 'Early Access — Tatashi Market | EddiPRINCE',
+        twitterDescription: 'Register free or reserve priority onboarding with a ₦2,000 first-invoice credit.',
+        twitterImage: `${BASE_URL}/og/og-project-tatashi-market.jpg`,
+        twitterCard: 'summary_large_image',
+        author: DEFAULT_AUTHOR,
+      };
+
+    case 'success':
+      return {
+        title: 'Confirmation — Tatashi Market | EddiPRINCE',
+        description: 'Verified registration and reservation confirmation for Tatashi Market.',
+        canonical: `${BASE_URL}/success`,
+        ogTitle: 'Confirmation — Tatashi Market | EddiPRINCE',
+        ogDescription: 'Verified registration and reservation confirmation for Tatashi Market.',
+        ogUrl: `${BASE_URL}/success`,
+        ogImage: DEFAULT_OG_IMAGE,
+        ogImageAlt: 'Tatashi Market Confirmation',
+        twitterTitle: 'Confirmation — Tatashi Market | EddiPRINCE',
+        twitterDescription: 'Verified registration and reservation confirmation.',
+        twitterImage: DEFAULT_OG_IMAGE,
+        twitterCard: 'summary',
+        author: DEFAULT_AUTHOR,
+      };
+
+    case 'admin':
+      return {
+        title: 'Commercial Analytics — EddiPRINCE',
+        description: 'Protected commercial validation analytics dashboard.',
+        canonical: `${BASE_URL}/admin`,
+        ogTitle: 'Commercial Analytics — EddiPRINCE',
+        ogDescription: 'Protected commercial validation analytics dashboard.',
+        ogUrl: `${BASE_URL}/admin`,
+        ogImage: DEFAULT_OG_IMAGE,
+        ogImageAlt: 'Commercial Analytics',
+        twitterTitle: 'Commercial Analytics — EddiPRINCE',
+        twitterDescription: 'Protected commercial validation analytics dashboard.',
+        twitterImage: DEFAULT_OG_IMAGE,
+        twitterCard: 'summary',
         author: DEFAULT_AUTHOR,
       };
 
