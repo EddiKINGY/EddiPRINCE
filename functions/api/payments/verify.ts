@@ -53,6 +53,8 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       verifiedAt: reservation.verified_at,
       referralCode: lead.referral_code,
       leadName: lead.name,
+      leadEmail: lead.email,
+      receiptNumber: reservation.receipt_number || lead.receipt_number || undefined,
       emailSent: Boolean(reservation.confirmation_email_sent_at),
     });
   }
@@ -158,6 +160,9 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       verifiedAt: settled.result.reservation.verified_at,
       referralCode: lead.referral_code,
       leadName: lead.name,
+      leadEmail: lead.email,
+      receiptNumber:
+        settled.result.reservation.receipt_number || lead.receipt_number || undefined,
       emailSent: settled.result.emailSent,
     });
   } catch {

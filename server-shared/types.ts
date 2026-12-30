@@ -27,13 +27,10 @@ export interface Env {
   DB?: D1Database;
   PAYSTACK_SECRET_KEY?: string;
   RESEND_API_KEY?: string;
-  EMAIL_PROVIDER_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
   CONTACT_EMAIL?: string;
-  CONTACT_WEBHOOK_URL?: string;
   TURNSTILE_SECRET_KEY?: string;
-  ADMIN_PASSCODE?: string;
-  ADMIN_JWT_SECRET?: string;
+  EXPORT_SECRET?: string;
   APP_BASE_URL?: string;
 }
 

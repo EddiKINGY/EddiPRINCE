@@ -115,7 +115,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
   const origin = (env.APP_BASE_URL || new URL(request.url).origin).replace(/\/$/, '');
   const reference = reservation.paystack_reference || `TATASHI-${Date.now()}-${reservation.id.slice(-6)}`;
-  const callbackUrl = `${origin}/success?reference=${encodeURIComponent(reference)}`;
+  const callbackUrl = `${origin}/coming-soon?reference=${encodeURIComponent(reference)}`;
 
   try {
     const controller = new AbortController();
@@ -181,7 +181,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       eventName: 'checkout_started',
       sessionId,
       visitorHash: ipHash,
-      path: '/early-access',
+      path: '/coming-soon',
       planSlug: reservation.plan_slug,
       referralCode: lead.referred_by_code || undefined,
       metadata: { reservationId: reservation.id, reference: finalRef },

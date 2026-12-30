@@ -294,10 +294,7 @@ export async function verifyPasscodeHash(passcode: string, stored: string): Prom
   return timingSafeEqual(actualHex, expectedHex);
 }
 
-export async function getAdminSigningSecret(db: D1Database, env: Env): Promise<string> {
-  if (env.ADMIN_JWT_SECRET && env.ADMIN_JWT_SECRET.trim().length >= 16) {
-    return env.ADMIN_JWT_SECRET.trim();
-  }
+export async function getAdminSigningSecret(db: D1Database, _env: Env): Promise<string> {
   const existing = await db
     .prepare('SELECT config_value FROM admin_config WHERE config_key = ?')
     .bind('admin_jwt_secret')

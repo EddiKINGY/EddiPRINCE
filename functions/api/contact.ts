@@ -9,7 +9,7 @@
  *   3. Strict validation: name (2-100 chars), email (valid format, max 254 chars),
  *      topic (whitelisted topics or max 80 chars), message (10-4000 chars)
  *   4. Server-generated submission timestamp and reference ID (never trust client timestamps)
- *   5. Secrets (EMAIL_PROVIDER_API_KEY, CONTACT_EMAIL) stored strictly server-side
+ *   5. Secrets (RESEND_API_KEY, CONTACT_EMAIL) stored strictly server-side
  *   6. Clean, safe JSON response without internal stack traces or leaked tokens
  */
 
@@ -145,95 +145,13 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   const serverTimestamp = new Date().toISOString();
   const refId = `EP-${Math.floor(10000 + Math.random() * 90000)}`;
   const destinationEmail = env.CONTACT_EMAIL || 'davidabbahinnocent@gmail.com';
-  const resendApiKey = env.RESEND_API_KEY || env.EMAIL_PROVIDER_API_KEY;
+  const resendApiKey = env.RESEND_API_KEY;
 
-  // 5. Dispatch strategy:
-  if (env.CONTACT_WEBHOOK_URL) {
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6000);
-
-      const response = await fetch(env.CONTACT_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          refId,
-          name,
-          email,
-          topic,
-          message,
-          recipient: destinationEmail,
-          submittedAt: serverTimestamp,
-        }),
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-
-      if (response.ok) {
-        return new Response(
-          JSON.stringify({
-            success: true,
-            refId,
-            message: 'Dispatch sent successfully.',
-          }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          }
-        );
-      }
-    } catch {
-      // Fall through to secondary provider check or safe error response
-    }
-  }
-
-  if (resendApiKey) {
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6000);
-
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${resendApiKey}`,
-        },
-        body: JSON.stringify({
-          from: env.RESEND_FROM_EMAIL || 'EddiPRINCE Contact <inquiries@eddiprince.com>',
-          to: [destinationEmail],
-          reply_to: email,
-          subject: `[${topic}] from ${name} (${refId})`,
-          text: `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\nRef: ${refId}\nDate: ${serverTimestamp}\n\nMessage:\n${message}`,
-        }),
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-
-      if (response.ok) {
-        return new Response(
-          JSON.stringify({
-            success: true,
-            refId,
-            message: 'Dispatch sent successfully.',
-          }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          }
-        );
-      }
-    } catch {
-      // Fall through
-    }
-  }
-
-  if (!env.CONTACT_WEBHOOK_URL && !resendApiKey) {
+  if (!resendApiKey) {
     return new Response(
       JSON.stringify({
         success: false,
-        error: 'Contact service delivery endpoint is currently unconfigured on server.',
+        error: 'Contact email service (RESEND_API_KEY) is not configured on the server yet.',
         code: 'SERVICE_UNCONFIGURED',
         refId,
       }),
@@ -242,6 +160,45 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         headers: { 'Content-Type': 'application/json' },
       }
     );
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${resendApiKey}`,
+      },
+      body: JSON.stringify({
+        from: env.RESEND_FROM_EMAIL || 'Tatashi Market <updates@eddiprince.com>',
+        to: [destinationEmail],
+        reply_to: email,
+        subject: `[${topic}] from ${name} (${refId})`,
+        text: `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\nRef: ${refId}\nDate: ${serverTimestamp}\n\nMessage:\n${message}`,
+      }),
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
+    if (response.ok) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          refId,
+          message: 'Dispatch sent successfully.',
+        }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }
+      );
+    }
+  } catch {
+    // Fall through to safe error response
   }
 
   return new Response(

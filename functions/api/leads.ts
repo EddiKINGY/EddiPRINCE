@@ -1,6 +1,6 @@
 import { CANONICAL_PLANS } from '../../server-shared/constants';
-import { LeadRecord, recordFunnelEvent } from '../../server-shared/domain';
-import { sendEarlyAccessConfirmationEmail } from '../../server-shared/email';
+import { allocateReceiptNumber, LeadRecord, recordFunnelEvent } from '../../server-shared/domain';
+import { sendEarlyAccessConfirmationEmail, sendFounderAlertEmail } from '../../server-shared/email';
 import {
   checkRateLimit,
   generateId,
@@ -122,6 +122,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
   let leadId: string;
   let ownReferralCode: string;
+  let receiptNumber: number | null = null;
+  let referredByCodeForAlert: string | null = null;
   let isExistingLead = false;
   let referralStatus: 'none' | 'attributed' | 'self_referral_blocked' | 'duplicate_referral_blocked' | 'invalid_code' =
     'none';
@@ -130,6 +132,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     isExistingLead = true;
     leadId = existingLead.id;
     ownReferralCode = existingLead.referral_code;
+    receiptNumber = existingLead.receipt_number || null;
+    referredByCodeForAlert = existingLead.referred_by_code || null;
 
     await env.DB.prepare(
       'UPDATE leads SET name = ?, business_name = COALESCE(?, business_name), phone = COALESCE(?, phone), turnstile_verified = MAX(turnstile_verified, ?), updated_at = ? WHERE id = ?'
@@ -236,8 +240,13 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       }
     }
 
+    if (commitmentType === 'free_waitlist') {
+      receiptNumber = await allocateReceiptNumber(env.DB);
+    }
+    referredByCodeForAlert = referredByCode;
+
     await env.DB.prepare(
-      'INSERT INTO leads (id, email, name, business_name, phone, referral_code, referred_by_lead_id, referred_by_code, source, turnstile_verified, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      'INSERT INTO leads (id, email, name, business_name, phone, referral_code, referred_by_lead_id, referred_by_code, source, turnstile_verified, receipt_number, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     )
       .bind(
         leadId,
@@ -250,6 +259,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         referredByCode,
         source,
         turnstile.verified ? 1 : 0,
+        receiptNumber,
         now,
         now
       )
@@ -284,7 +294,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       eventName: 'lead_registered',
       sessionId,
       visitorHash: ipHash,
-      path: '/early-access',
+      path: '/coming-soon',
       planSlug: plan.slug,
       referralCode: submittedRefCode || undefined,
       metadata: { commitmentType, referralStatus },
@@ -305,17 +315,39 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     ipHash,
   });
 
-  // For free waitlist registrations (or new leads choosing free waitlist), dispatch welcome email now
+  // If an existing unnumbered lead chooses free waitlist, allocate a receipt number now
+  if (commitmentType === 'free_waitlist' && !receiptNumber) {
+    receiptNumber = await allocateReceiptNumber(env.DB);
+    await env.DB.prepare('UPDATE leads SET receipt_number = COALESCE(receipt_number, ?), updated_at = ? WHERE id = ?')
+      .bind(receiptNumber, now, leadId)
+      .run();
+  }
+
+  // For free waitlist registrations (new leads only), dispatch welcome + founder alert emails now
+  // Paid deposits trigger founder alert strictly on verified payment settlement
   let emailSent = false;
   if (commitmentType === 'free_waitlist' && !isExistingLead) {
-    const mailRes = await sendEarlyAccessConfirmationEmail(env, {
-      to: email,
-      name,
-      planSlug: plan.slug,
-      referralCode: ownReferralCode,
-      mode: 'free_waitlist',
-      originUrl,
-    });
+    const [mailRes] = await Promise.all([
+      sendEarlyAccessConfirmationEmail(env, {
+        to: email,
+        name,
+        planSlug: plan.slug,
+        referralCode: ownReferralCode,
+        mode: 'free_waitlist',
+        receiptNumber: receiptNumber || undefined,
+        originUrl,
+      }),
+      sendFounderAlertEmail(env, {
+        mode: 'free_waitlist',
+        receiptNumber,
+        name,
+        email,
+        amountNgn: 0,
+        referralCode: ownReferralCode,
+        referredByCode: referredByCodeForAlert,
+        originUrl,
+      }),
+    ]);
     emailSent = mailRes.sent;
   }
 
@@ -326,6 +358,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     planSlug: plan.slug,
     monthlyPriceNgn: plan.monthlyPriceNgn,
     referralCode: ownReferralCode,
+    receiptNumber: receiptNumber || undefined,
     isExistingLead,
     hasPaidReservation: Boolean(paidRes),
     paidReference: paidRes?.paystack_reference || null,

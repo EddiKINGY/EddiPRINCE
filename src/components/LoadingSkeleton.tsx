@@ -150,7 +150,7 @@ export const RouteProgressBar: React.FC<{ isNavigating: boolean }> = ({ isNaviga
       aria-valuemax={100}
       className="fixed top-0 left-0 right-0 z-50 h-0.5 bg-neutral-200/50 dark:bg-neutral-800/50 overflow-hidden pointer-events-none"
     >
-      <div className="h-full bg-[#111214] dark:bg-white animate-route-progress w-full" />
+      <div className="h-full bg-zinc-950 dark:bg-zinc-50 animate-route-progress w-full" />
     </div>
   );
 };

@@ -1,94 +1,73 @@
-import React, { useState } from 'react';
-import { PageRoute } from '../types';
-import { Search, Sun, Moon, Menu, X, Mail } from 'lucide-react';
-import { BrandLogo } from './BrandLogo';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import { CommitmentType, PageRoute, PlanSlug } from '../types';
 
 interface HeaderProps {
   currentPage: PageRoute;
-  onNavigate: (page: PageRoute, itemId?: string) => void;
-  onOpenSearch: () => void;
-  onOpenContact: () => void;
+  onNavigate: (
+    page: PageRoute,
+    options?: { plan?: PlanSlug; mode?: CommitmentType; ref?: string }
+  ) => void;
   isDarkMode: boolean;
   onToggleTheme: () => void;
+  onOpenContact: () => void;
 }
+
+const NAV_ITEMS: { id: PageRoute; label: string }[] = [
+  { id: 'product', label: 'Product' },
+  { id: 'coming-soon', label: 'Coming Soon' },
+];
 
 export const Header: React.FC<HeaderProps> = ({
   currentPage,
   onNavigate,
-  onOpenSearch,
-  onOpenContact,
   isDarkMode,
   onToggleTheme,
 }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const primaryNavItems: { label: string; page: PageRoute }[] = [
-    { label: 'Tatashi', page: 'tatashi' },
-    { label: 'Pricing', page: 'pricing' },
-    { label: 'Builds', page: 'builds' },
-    { label: 'Writing', page: 'notes' },
-    { label: 'About', page: 'about' },
-  ];
-
-  const commercialNav: { label: string; page: PageRoute }[] = [
-    { label: 'Tatashi Market', page: 'tatashi' },
-    { label: 'Pricing', page: 'pricing' },
-    { label: 'Early Access', page: 'early-access' },
-  ];
-
-  const founderNav: { label: string; page: PageRoute }[] = [
-    { label: 'About EddiPRINCE', page: 'about' },
-    { label: 'Builds', page: 'builds' },
-    { label: 'Field Notes', page: 'notes' },
-    { label: 'Journey', page: 'journey' },
-    { label: 'Contact', page: 'contact' },
-  ];
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [currentPage]);
 
   const handleNavClick = (page: PageRoute) => {
+    setMobileOpen(false);
     onNavigate(page);
-    setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-neutral-200/90 dark:border-neutral-800/90 bg-[#F9F9F8]/95 dark:bg-[#0B0C0E]/95 backdrop-blur-md transition-colors duration-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-        {/* Zone 1: Brand Mark */}
+    <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#09090B]/85 backdrop-blur-md print:hidden">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <button
-          id="header-brand-logo"
           type="button"
-          onClick={() => handleNavClick('home')}
-          className="text-left flex items-center min-h-[44px] text-[#111214] dark:text-[#F3F4F6] hover:opacity-75 transition-opacity shrink-0 whitespace-nowrap"
-          aria-label="EddiPRINCE Home"
+          onClick={() => handleNavClick('product')}
+          className="text-sm sm:text-base font-extrabold tracking-tight text-zinc-950 dark:text-zinc-50 hover:opacity-70 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <BrandLogo variant="mark" className="h-6" />
+          eddiprince.com
         </button>
 
-        {/* Zone 2: Clean Typographic Navigation */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="Main Navigation">
-          {primaryNavItems.map((item) => {
-            const isActive =
-              currentPage === item.page ||
-              (item.page === 'builds' && currentPage === 'build-detail') ||
-              (item.page === 'notes' && (currentPage === 'note-detail' || currentPage === 'writing'));
+        <nav aria-label="Primary navigation" className="hidden sm:flex items-center gap-7">
+          {NAV_ITEMS.map((item) => {
+            const isActive = currentPage === item.id;
             return (
               <button
-                key={item.page}
+                key={item.id}
                 type="button"
-                id={`nav-link-${item.page}`}
-                onClick={() => handleNavClick(item.page)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative py-2 text-sm whitespace-nowrap shrink-0 transition-colors ${
+                onClick={() => handleNavClick(item.id)}
+                className={`relative py-1 text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
-                    ? 'text-[#111214] dark:text-white font-semibold'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-[#111214] dark:hover:text-white font-medium'
+                    ? 'text-zinc-950 dark:text-zinc-50'
+                    : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-50'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
                 {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#111214] dark:bg-white rounded-full"
+                  <motion.span
+                    layoutId="activeNavUnderline"
+                    transition={{ type: 'spring', stiffness: 450, damping: 36 }}
+                    className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-zinc-950 dark:bg-zinc-50"
                   />
                 )}
               </button>
@@ -96,129 +75,69 @@ export const Header: React.FC<HeaderProps> = ({
           })}
         </nav>
 
-        {/* Zone 3: Utility Controls & Primary Action */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            id="header-search-trigger"
-            onClick={onOpenSearch}
-            aria-label="Search site (Press Cmd+K)"
-            className="flex items-center justify-center min-h-[40px] min-w-[40px] text-neutral-500 dark:text-neutral-400 hover:text-[#111214] dark:hover:text-white rounded-lg hover:bg-neutral-200/50 dark:hover:bg-neutral-800/60 transition-colors"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            id="header-theme-toggle"
             onClick={onToggleTheme}
-            aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="flex items-center justify-center min-h-[40px] min-w-[40px] text-neutral-500 dark:text-neutral-400 hover:text-[#111214] dark:hover:text-white rounded-lg hover:bg-neutral-200/50 dark:hover:bg-neutral-800/60 transition-colors"
+            aria-label={isDarkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="h-9 w-9 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
           >
-            {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {isDarkMode ? (
+              <Sun className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Moon className="w-4 h-4" aria-hidden="true" />
+            )}
           </button>
 
           <button
             type="button"
-            id="header-early-access-cta"
-            onClick={() => handleNavClick('early-access')}
-            className="hidden sm:inline-flex items-center justify-center min-h-[38px] px-4 py-2 rounded-lg bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] text-sm font-medium hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors whitespace-nowrap shrink-0 ml-1"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            className="sm:hidden h-9 w-9 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center text-zinc-900 dark:text-zinc-100 transition-colors cursor-pointer"
           >
-            Early Access
-          </button>
-
-          <button
-            type="button"
-            id="header-mobile-menu-toggle"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? 'Close mobile menu' : 'Open mobile menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-drawer-menu"
-            className="md:hidden flex items-center justify-center min-h-[44px] min-w-[44px] text-neutral-700 dark:text-neutral-300 hover:text-[#111214] dark:hover:text-white rounded-lg hover:bg-neutral-200/50 dark:hover:bg-neutral-800 transition-colors"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileOpen ? (
+              <X className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Menu className="w-4 h-4" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div
-          id="mobile-drawer-menu"
-          className="md:hidden border-b border-neutral-200 dark:border-neutral-800 bg-[#F9F9F8] dark:bg-[#0B0C0E] px-4 py-5 space-y-6"
-        >
-          <div className="space-y-1">
-            <div className="text-xs font-medium text-neutral-500 px-2 pb-1">
-              Tatashi Market
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.nav
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            aria-label="Mobile navigation"
+            className="sm:hidden overflow-hidden border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#09090B]"
+          >
+            <div className="px-4 py-4 flex flex-col items-center gap-3">
+              {NAV_ITEMS.map((item) => {
+                const isActive = currentPage === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => handleNavClick(item.id)}
+                    className={`py-1.5 text-sm font-bold cursor-pointer ${
+                      isActive
+                        ? 'text-zinc-950 dark:text-zinc-50 underline underline-offset-4 decoration-2'
+                        : 'text-zinc-500 dark:text-zinc-400'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
-            {commercialNav.map((item) => {
-              const isActive = currentPage === item.page;
-              return (
-                <button
-                  key={item.page}
-                  type="button"
-                  onClick={() => handleNavClick(item.page)}
-                  className={`w-full min-h-[44px] px-3 py-2 text-left rounded-lg text-sm flex items-center justify-between ${
-                    isActive
-                      ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] font-medium'
-                      : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/60'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="space-y-1">
-            <div className="text-xs font-medium text-neutral-500 px-2 pb-1">
-              Founder &amp; Archive
-            </div>
-            {founderNav.map((item) => {
-              const isActive = currentPage === item.page;
-              return (
-                <button
-                  key={item.page}
-                  type="button"
-                  onClick={() => handleNavClick(item.page)}
-                  className={`w-full min-h-[44px] px-3 py-2 text-left rounded-lg text-sm flex items-center justify-between ${
-                    isActive
-                      ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] font-medium'
-                      : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/60'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenSearch();
-              }}
-              className="min-h-[44px] px-3 py-2 text-sm font-medium border border-neutral-300 dark:border-neutral-700 rounded-lg text-neutral-800 dark:text-neutral-200 flex items-center justify-center gap-2"
-            >
-              <Search className="w-4 h-4" />
-              <span>Search</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenContact();
-              }}
-              className="min-h-[44px] px-3 py-2 text-sm font-medium border border-neutral-300 dark:border-neutral-700 rounded-lg text-neutral-800 dark:text-neutral-200 flex items-center justify-center gap-2"
-            >
-              <Mail className="w-4 h-4" />
-              <span>Contact</span>
-            </button>
-          </div>
-        </div>
-      )}
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

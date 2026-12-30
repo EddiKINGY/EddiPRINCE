@@ -1,5 +1,5 @@
 import React, { ErrorInfo, ReactNode } from 'react';
-import { AlertCircle, RefreshCw, Home } from 'lucide-react';
+import { AlertCircle, RefreshCw, ArrowLeft } from 'lucide-react';
 
 interface Props {
   children: ReactNode;
@@ -8,7 +8,6 @@ interface Props {
 interface State {
   hasError: boolean;
   error: Error | null;
-  errorInfo: ErrorInfo | null;
 }
 
 export class ErrorBoundary extends React.Component<Props, State> {
@@ -17,73 +16,69 @@ export class ErrorBoundary extends React.Component<Props, State> {
     this.state = {
       hasError: false,
       error: null,
-      errorInfo: null,
     };
   }
 
   public static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error, errorInfo: null };
+    return { hasError: true, error };
   }
 
   public override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught error caught by ErrorBoundary:', error, errorInfo);
-    this.setState({ error, errorInfo });
   }
 
-  private handleReset = () => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
-    window.location.hash = '';
+  private handleReload = () => {
+    this.setState({ hasError: false, error: null });
     window.location.reload();
   };
 
   private handleGoHome = () => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
-    window.location.hash = '';
+    this.setState({ hasError: false, error: null });
+    window.history.pushState({}, '', '/');
+    window.location.reload();
   };
 
   public render() {
     if (this.state.hasError) {
       return (
         <div className="min-h-[60vh] flex items-center justify-center p-4 sm:p-6">
-          <div className="max-w-xl w-full p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#121418] border border-neutral-200 dark:border-neutral-800 shadow-xl space-y-5 text-center">
-            <div className="w-12 h-12 mx-auto rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400">
-              <AlertCircle className="w-6 h-6" />
+          <div className="max-w-lg w-full p-6 sm:p-8 rounded-xl bg-white dark:bg-[#111419] border border-slate-200 dark:border-[#222933] space-y-5 text-center">
+            <div className="w-11 h-11 mx-auto rounded-lg bg-amber-50 dark:bg-amber-950/40 flex items-center justify-center text-amber-700 dark:text-amber-400">
+              <AlertCircle className="w-5 h-5" aria-hidden="true" />
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-mono-code uppercase tracking-wider text-neutral-400">
-                Resilience Guard • Archive Recovered
-              </span>
-              <h2 className="font-serif-display text-2xl sm:text-3xl text-neutral-900 dark:text-neutral-100">
-                An anomaly occurred in the archive graph.
+              <h2 className="font-display text-2xl text-slate-900 dark:text-slate-50">
+                Something went wrong on this page.
               </h2>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-md mx-auto">
-                The interface encountered an unexpected state. In line with radical transparency, this event has been safely isolated so you can continue exploring.
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                An unexpected error interrupted rendering. You can return to the Product page or reload.
               </p>
             </div>
 
             {this.state.error && (
-              <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-900/80 border border-neutral-200/80 dark:border-neutral-800 text-left font-mono-code text-xs text-neutral-700 dark:text-neutral-300 overflow-x-auto max-h-32">
-                <span className="text-neutral-400 select-none">Error: </span>
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#090B0E] border border-slate-200 dark:border-[#222933] text-left font-mono-code text-xs text-slate-700 dark:text-slate-300 overflow-x-auto max-h-28">
                 {this.state.error.message}
               </div>
             )}
 
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
+                type="button"
                 onClick={this.handleGoHome}
-                className="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-medium text-xs font-mono-code uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-neutral-800 dark:hover:bg-neutral-200 active:scale-95 transition-all shadow-sm"
+                className="w-full sm:w-auto min-h-[44px] px-5 rounded-full bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-50 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <Home className="w-4 h-4" />
-                <span>Return to Home</span>
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <span>Back to Product</span>
               </button>
 
               <button
-                onClick={this.handleReset}
-                className="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 font-medium text-xs font-mono-code uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition-all"
+                type="button"
+                onClick={this.handleReload}
+                className="w-full sm:w-auto min-h-[44px] px-5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-[#161B22] transition-colors cursor-pointer"
               >
-                <RefreshCw className="w-4 h-4" />
-                <span>Reload Page</span>
+                <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                <span>Reload</span>
               </button>
             </div>
           </div>

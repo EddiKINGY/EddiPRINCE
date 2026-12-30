@@ -4,9 +4,33 @@ import {
   EARLY_ACCESS_RESERVATION_KOBO,
   RESERVATION_CURRENCY,
 } from './constants';
-import { sendEarlyAccessConfirmationEmail } from './email';
+import { sendEarlyAccessConfirmationEmail, sendFounderAlertEmail } from './email';
 import { generateId, sha256Hex, writeAuditRecord } from './security';
 import { D1Database, Env, PlanSlug } from './types';
+
+export function formatReceiptNumber(num?: number | null): string {
+  if (!num || !Number.isFinite(num) || num < 1) return '#0000';
+  return `#${String(Math.floor(num)).padStart(4, '0')}`;
+}
+
+export async function allocateReceiptNumber(db: D1Database): Promise<number> {
+  const now = new Date().toISOString();
+  await db
+    .prepare(
+      "INSERT OR IGNORE INTO receipt_counters (counter_key, last_value, updated_at) VALUES ('tatashi_receipt', 0, ?)"
+    )
+    .bind(now)
+    .run();
+
+  const updated = await db
+    .prepare(
+      "UPDATE receipt_counters SET last_value = last_value + 1, updated_at = ? WHERE counter_key = 'tatashi_receipt' RETURNING last_value"
+    )
+    .bind(now)
+    .first<{ last_value: number }>();
+
+  return updated?.last_value || 1;
+}
 
 export async function recordFunnelEvent(
   db: D1Database,
@@ -52,6 +76,7 @@ export interface LeadRecord {
   referred_by_lead_id: string | null;
   referred_by_code: string | null;
   source: string;
+  receipt_number: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -71,6 +96,7 @@ export interface ReservationRecord {
   credit_applied: number;
   terms_accepted_at: string;
   confirmation_email_sent_at: string | null;
+  receipt_number: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -223,15 +249,38 @@ export async function settlePaidReservation(
 
   const newlyPaid = (updateRes.meta?.changes || 0) > 0;
 
+  let assignedReceiptNumber: number | null = reservation.receipt_number || lead.receipt_number || null;
+
   if (newlyPaid) {
+    if (!assignedReceiptNumber) {
+      assignedReceiptNumber = await allocateReceiptNumber(db);
+      await db
+        .prepare('UPDATE reservations SET receipt_number = COALESCE(receipt_number, ?), updated_at = ? WHERE id = ?')
+        .bind(assignedReceiptNumber, now, reservation.id)
+        .run();
+      await db
+        .prepare('UPDATE leads SET receipt_number = COALESCE(receipt_number, ?), updated_at = ? WHERE id = ?')
+        .bind(assignedReceiptNumber, now, lead.id)
+        .run();
+    } else if (!reservation.receipt_number) {
+      await db
+        .prepare('UPDATE reservations SET receipt_number = ?, updated_at = ? WHERE id = ?')
+        .bind(assignedReceiptNumber, now, reservation.id)
+        .run();
+    }
+
     await recordFunnelEvent(db, {
       eventName: 'reservation_paid',
       sessionId: lead.id,
       visitorHash: lead.id,
-      path: '/success',
+      path: '/coming-soon',
       planSlug: reservation.plan_slug,
       referralCode: lead.referred_by_code || undefined,
-      metadata: { amountKobo: reservation.amount_kobo, reference: params.reference },
+      metadata: {
+        amountKobo: reservation.amount_kobo,
+        reference: params.reference,
+        receiptNumber: assignedReceiptNumber,
+      },
     });
 
     // Convert referral attribution if this lead was referred by someone else
@@ -248,7 +297,7 @@ export async function settlePaidReservation(
           eventName: 'referral_converted',
           sessionId: lead.id,
           visitorHash: lead.id,
-          path: '/success',
+          path: '/coming-soon',
           planSlug: reservation.plan_slug,
           referralCode: lead.referred_by_code || undefined,
           metadata: { referrerLeadId: lead.referred_by_lead_id },
@@ -265,6 +314,7 @@ export async function settlePaidReservation(
         reference: params.reference,
         amountKobo: reservation.amount_kobo,
         planSlug: reservation.plan_slug,
+        receiptNumber: assignedReceiptNumber,
       },
       ipHash: params.ipHash,
     });
@@ -272,15 +322,30 @@ export async function settlePaidReservation(
 
   let emailSent = Boolean(reservation.confirmation_email_sent_at);
   if (!reservation.confirmation_email_sent_at) {
-    const emailOutcome = await sendEarlyAccessConfirmationEmail(env, {
-      to: lead.email,
-      name: lead.name,
-      planSlug: reservation.plan_slug,
-      referralCode: lead.referral_code,
-      mode: 'paid_reservation',
-      paystackReference: params.reference,
-      originUrl: params.originUrl,
-    });
+    const [emailOutcome] = await Promise.all([
+      sendEarlyAccessConfirmationEmail(env, {
+        to: lead.email,
+        name: lead.name,
+        planSlug: reservation.plan_slug,
+        referralCode: lead.referral_code,
+        mode: 'paid_reservation',
+        receiptNumber: assignedReceiptNumber || undefined,
+        paystackReference: params.reference,
+        originUrl: params.originUrl,
+      }),
+      sendFounderAlertEmail(env, {
+        mode: 'paid_reservation',
+        receiptNumber: assignedReceiptNumber,
+        name: lead.name,
+        email: lead.email,
+        amountNgn: Math.round(reservation.amount_kobo / 100),
+        paystackReference: params.reference,
+        referralCode: lead.referral_code,
+        referredByCode: lead.referred_by_code,
+        originUrl: params.originUrl,
+      }),
+    ]);
+
     if (emailOutcome.sent) {
       emailSent = true;
       await db

@@ -1,367 +1,241 @@
-import React, { useState, useEffect } from 'react';
-import { PageRoute } from './types';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { CommitmentType, PageRoute, PlanSlug } from './types';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { ContactModal } from './components/ContactModal';
+import { LegalModal } from './components/LegalModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { HomeView } from './views/HomeView';
-import { TatashiView } from './views/TatashiView';
-import { PricingView } from './views/PricingView';
-import { EarlyAccessView } from './views/EarlyAccessView';
-import { SuccessView } from './views/SuccessView';
-import { AdminView } from './views/AdminView';
-import { AboutView } from './views/AboutView';
-import { BuildsView } from './views/BuildsView';
-import { LabView } from './views/LabView';
-import { FieldNotesView } from './views/FieldNotesView';
-import { JourneyView } from './views/JourneyView';
-import { NowView } from './views/NowView';
-import { ResourcesView } from './views/ResourcesView';
-import { TrustView } from './views/TrustView';
-import { PrivacyView } from './views/PrivacyView';
-import { TermsView } from './views/TermsView';
-import { NotFoundView } from './views/NotFoundView';
-import { ContactView } from './views/ContactView';
-import { getRouteSeo, applySeoMeta } from './utils/seo';
 import { RouteProgressBar } from './components/LoadingSkeleton';
-import { analytics, initPerformanceMonitoring } from './services';
-import { PROJECTS, FIELD_NOTES } from './data/content';
+import { ProductView } from './views/ProductView';
+import { ComingSoonView } from './views/ComingSoonView';
+import { applyRouteSeo } from './utils/seo';
+import { analytics } from './services';
 
-interface ParsedLocation {
+interface NavigationState {
   page: PageRoute;
-  itemId?: string;
-  queryParams: Record<string, string>;
+  plan?: PlanSlug;
+  mode?: CommitmentType;
+  ref?: string;
+  reference?: string | null;
 }
 
-const VALID_PAGES: PageRoute[] = [
-  'home',
-  'tatashi',
-  'pricing',
-  'early-access',
-  'success',
-  'admin',
-  'about',
-  'builds',
-  'build-detail',
-  'lab',
-  'lab-detail',
-  'notes',
-  'writing',
-  'note-detail',
-  'journey',
-  'now',
-  'resources',
-  'contact',
-  'privacy',
-  'terms',
-  'trust',
-  'not-found',
-];
+const VALID_PLANS: PlanSlug[] = ['starter', 'growth', 'business'];
+
+function parsePlanParam(val: string | null): PlanSlug | undefined {
+  if (!val) return undefined;
+  return VALID_PLANS.includes(val as PlanSlug) ? (val as PlanSlug) : undefined;
+}
+
+function parseModeParam(val: string | null): CommitmentType | undefined {
+  if (val === 'free_waitlist' || val === 'paid_reservation') return val;
+  return undefined;
+}
+
+function parseLocation(): NavigationState {
+  if (typeof window === 'undefined') {
+    return { page: 'product' };
+  }
+
+  const rawPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  const params = new URLSearchParams(window.location.search);
+
+  const plan = parsePlanParam(params.get('plan'));
+  const mode = parseModeParam(params.get('mode'));
+  const ref = params.get('ref') || undefined;
+  const reference = params.get('reference') || params.get('trxref') || null;
+
+  if (
+    rawPath === '/coming-soon' ||
+    rawPath === '/early-access' ||
+    rawPath === '/success'
+  ) {
+    return { page: 'coming-soon', plan, mode, ref, reference };
+  }
+
+  return { page: 'product', plan, mode, ref, reference };
+}
+
+function buildUrl(
+  page: PageRoute,
+  options?: { plan?: PlanSlug; mode?: CommitmentType; ref?: string; reference?: string | null }
+): string {
+  const path = page === 'product' ? '/' : '/coming-soon';
+  const params = new URLSearchParams();
+  if (options?.plan) params.set('plan', options.plan);
+  if (options?.mode) params.set('mode', options.mode);
+  if (options?.ref) params.set('ref', options.ref);
+  if (options?.reference) params.set('reference', options.reference);
+  const qs = params.toString();
+  return qs ? `${path}?${qs}` : path;
+}
 
 export default function App() {
-  const parseRouteFromLocation = (): ParsedLocation => {
-    if (typeof window === 'undefined') return { page: 'home', queryParams: {} };
-
-    const searchParams = new URLSearchParams(window.location.search);
-    const queryParams: Record<string, string> = {};
-    searchParams.forEach((value, key) => {
-      queryParams[key] = value;
-    });
-
-    const hash = window.location.hash.replace(/^#\/?/, '');
-    const pathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
-    const routeStr = hash || (pathname && pathname !== 'index.html' ? pathname : '');
-
-    if (!routeStr) return { page: 'home', queryParams };
-
-    const [routePathPart, hashQueryPart] = routeStr.split('?');
-    if (hashQueryPart) {
-      new URLSearchParams(hashQueryPart).forEach((value, key) => {
-        if (!queryParams[key]) queryParams[key] = value;
-      });
-    }
-
-    const parts = routePathPart.split('/').filter(Boolean);
-    const pageKey = parts[0] as PageRoute;
-    const itemId = parts[1] || undefined;
-
-    if (VALID_PAGES.includes(pageKey)) {
-      return { page: pageKey, itemId, queryParams };
-    }
-    return { page: 'not-found', queryParams };
-  };
-
-  const initialRoute = parseRouteFromLocation();
-  const [currentPage, setCurrentPage] = useState<PageRoute>(initialRoute.page);
-  const [selectedItemId, setSelectedItemId] = useState<string | undefined>(initialRoute.itemId);
-  const [queryParams, setQueryParams] = useState<Record<string, string>>(initialRoute.queryParams);
-  const [storedReferralCode, setStoredReferralCode] = useState<string>(() => {
-    if (typeof window === 'undefined') return '';
-    return initialRoute.queryParams.ref || window.sessionStorage.getItem('tatashi_ref_code') || '';
-  });
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isContactOpen, setIsContactOpen] = useState(false);
+  const [nav, setNav] = useState<NavigationState>(() => parseLocation());
   const [isNavigating, setIsNavigating] = useState(false);
+  const [isContactOpen, setIsContactOpen] = useState(false);
+  const [legalModal, setLegalModal] = useState<{ open: boolean; tab: 'terms' | 'privacy' }>({
+    open: false,
+    tab: 'terms',
+  });
 
-  // Capture referral attribution (?ref=...) and track referral_clicked once per session/code
-  useEffect(() => {
-    const ref = (queryParams.ref || '').trim().toUpperCase();
-    if (ref) {
-      setStoredReferralCode(ref);
-      try {
-        window.sessionStorage.setItem('tatashi_ref_code', ref);
-        const trackedKey = `tatashi_ref_clicked_${ref}`;
-        if (!window.sessionStorage.getItem(trackedKey)) {
-          window.sessionStorage.setItem(trackedKey, '1');
-          analytics.trackCommercialEvent('referral_clicked', {
-            path: window.location.pathname,
-            referralCode: ref,
-          });
-        }
-      } catch {
-        // Ignore storage errors
-      }
-    }
-  }, [queryParams.ref]);
-
-  // Sync route on browser back/forward navigation
-  useEffect(() => {
-    const handleLocationChange = () => {
-      const route = parseRouteFromLocation();
-      setCurrentPage(route.page);
-      setSelectedItemId(route.itemId);
-      setQueryParams(route.queryParams);
-    };
-
-    window.addEventListener('popstate', handleLocationChange);
-    window.addEventListener('hashchange', handleLocationChange);
-    return () => {
-      window.removeEventListener('popstate', handleLocationChange);
-      window.removeEventListener('hashchange', handleLocationChange);
-    };
-  }, []);
-
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('theme-mode');
-      if (saved) return saved === 'dark';
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const saved = window.localStorage.getItem('eddiprince_theme');
+      if (saved === 'dark') return true;
+      if (saved === 'light') return false;
       return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } catch {
+      return false;
     }
-    return false;
   });
 
   useEffect(() => {
+    const root = document.documentElement;
     if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-      document.documentElement.style.colorScheme = 'dark';
-      localStorage.setItem('theme-mode', 'dark');
+      root.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.style.colorScheme = 'light';
-      localStorage.setItem('theme-mode', 'light');
+      root.classList.remove('dark');
+    }
+    try {
+      window.localStorage.setItem('eddiprince_theme', isDarkMode ? 'dark' : 'light');
+    } catch {
+      // Ignore storage restrictions
     }
   }, [isDarkMode]);
 
   useEffect(() => {
-    initPerformanceMonitoring();
+    const seo = applyRouteSeo(nav.page);
+    analytics.trackPageView(
+      nav.page === 'product' ? '/' : `/${nav.page}`,
+      seo.title
+    );
+  }, [nav.page]);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setIsSearchOpen((prev) => !prev);
-      } else if (
-        e.key === '/' &&
-        !['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)
-      ) {
-        e.preventDefault();
-        setIsSearchOpen(true);
-      }
+  useEffect(() => {
+    const handlePopState = () => {
+      setNav(parseLocation());
     };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   useEffect(() => {
-    const seo = getRouteSeo(currentPage, selectedItemId);
-    applySeoMeta(seo);
-    analytics.trackPageView(currentPage, seo.title);
-  }, [currentPage, selectedItemId]);
-
-  const handleNavigate = (
-    page: PageRoute,
-    itemId?: string,
-    nextQueryParams: Record<string, string> = {}
-  ) => {
-    setIsNavigating(true);
-    setCurrentPage(page);
-    setSelectedItemId(itemId);
-    setQueryParams(nextQueryParams);
-
-    if (itemId) {
-      if (page === 'builds' || page === 'build-detail') {
-        const project = PROJECTS.find((p) => p.id === itemId || p.slug === itemId);
-        analytics.trackProjectClick(itemId, project?.title || itemId);
-      } else if (page === 'notes' || page === 'writing' || page === 'note-detail') {
-        const note = FIELD_NOTES.find((n) => n.id === itemId || n.slug === itemId);
-        analytics.trackArticleOpen(itemId, note?.title || itemId);
-      }
-    }
-
-    if (typeof window !== 'undefined') {
-      const basePath = page === 'home' ? '/' : `/${page}${itemId ? `/${itemId}` : ''}`;
-      const qs = new URLSearchParams();
-      Object.entries(nextQueryParams).forEach(([k, v]) => {
-        if (v) qs.set(k, v);
+    if (nav.ref) {
+      analytics.trackCommercialEvent('referral_clicked', {
+        referralCode: nav.ref,
+        path: window.location.pathname,
       });
-      const targetUrl = qs.toString() ? `${basePath}?${qs.toString()}` : basePath;
-      const currentUrl = `${window.location.pathname}${window.location.search}`;
-      if (currentUrl !== targetUrl || window.location.hash) {
-        window.history.pushState(null, '', targetUrl);
-      }
     }
+  }, [nav.ref]);
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    setTimeout(() => {
-      setIsNavigating(false);
-    }, 300);
-  };
+  const navigate = useCallback(
+    (
+      page: PageRoute,
+      options?: { plan?: PlanSlug; mode?: CommitmentType; ref?: string }
+    ) => {
+      setIsNavigating(true);
+      const nextUrl = buildUrl(page, options);
+      if (window.location.pathname + window.location.search !== nextUrl) {
+        window.history.pushState({}, '', nextUrl);
+      }
+      setNav({
+        page,
+        plan: options?.plan,
+        mode: options?.mode,
+        ref: options?.ref,
+        reference: null,
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.setTimeout(() => setIsNavigating(false), 260);
+    },
+    []
+  );
 
-  const toggleTheme = () => {
+  const openLegal = useCallback((tab: 'terms' | 'privacy') => {
+    setLegalModal({ open: true, tab });
+  }, []);
+
+  const toggleTheme = useCallback(() => {
     setIsDarkMode((prev) => !prev);
-  };
+  }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F9F9F8] dark:bg-[#0B0C0E] text-[#111214] dark:text-[#F3F4F6] transition-colors duration-200 overflow-x-hidden w-full">
-      <RouteProgressBar isNavigating={isNavigating} />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-white dark:bg-[#09090B] text-zinc-950 dark:text-zinc-50 transition-colors">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-zinc-950 focus:text-white focus:text-sm focus:font-semibold"
+        >
+          Skip to content
+        </a>
 
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#111214] focus:text-white dark:focus:bg-white dark:focus:text-[#0B0C0E] focus:rounded-lg focus:shadow-lg focus:text-xs focus:font-medium"
-      >
-        Skip to main content
-      </a>
+        <RouteProgressBar isNavigating={isNavigating} />
 
-      <Header
-        currentPage={currentPage}
-        onNavigate={handleNavigate}
-        onOpenSearch={() => setIsSearchOpen(true)}
-        onOpenContact={() => setIsContactOpen(true)}
-        isDarkMode={isDarkMode}
-        onToggleTheme={toggleTheme}
-      />
+        <Header
+          currentPage={nav.page}
+          onNavigate={navigate}
+          isDarkMode={isDarkMode}
+          onToggleTheme={toggleTheme}
+          onOpenContact={() => setIsContactOpen(true)}
+        />
 
-      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 min-w-0 pb-16 md:pb-12">
-        <ErrorBoundary>
-          {currentPage === 'home' && (
-            <HomeView
-              onNavigate={handleNavigate}
-              onOpenContact={() => setIsContactOpen(true)}
-            />
-          )}
+        <main
+          id="main-content"
+          className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 flex flex-col"
+        >
+          <ErrorBoundary>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={nav.page}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="flex-1 flex flex-col"
+              >
+                {nav.page === 'product' && (
+                  <ProductView
+                    onNavigate={navigate}
+                    onOpenContact={() => setIsContactOpen(true)}
+                    onOpenLegal={openLegal}
+                  />
+                )}
+                {nav.page === 'coming-soon' && (
+                  <ComingSoonView
+                    initialPlan={nav.plan}
+                    initialMode={nav.mode}
+                    initialReferralCode={nav.ref}
+                    verifyReference={nav.reference}
+                    isDarkMode={isDarkMode}
+                    onNavigate={navigate}
+                    onOpenLegal={openLegal}
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </ErrorBoundary>
+        </main>
 
-          {currentPage === 'tatashi' && <TatashiView onNavigate={handleNavigate} />}
+        <Footer
+          onNavigate={navigate}
+          onOpenContact={() => setIsContactOpen(true)}
+          onOpenLegal={openLegal}
+        />
 
-          {currentPage === 'pricing' && <PricingView onNavigate={handleNavigate} />}
+        <ContactModal
+          isOpen={isContactOpen}
+          onClose={() => setIsContactOpen(false)}
+        />
 
-          {currentPage === 'early-access' && (
-            <EarlyAccessView
-              initialPlan={queryParams.plan}
-              initialMode={queryParams.mode}
-              initialReferralCode={queryParams.ref || storedReferralCode}
-              isDarkMode={isDarkMode}
-              onNavigate={handleNavigate}
-            />
-          )}
-
-          {currentPage === 'success' && (
-            <SuccessView queryParams={queryParams} onNavigate={handleNavigate} />
-          )}
-
-          {currentPage === 'admin' && <AdminView onNavigate={handleNavigate} />}
-
-          {currentPage === 'about' && (
-            <AboutView
-              onNavigate={handleNavigate}
-              onOpenContact={() => setIsContactOpen(true)}
-            />
-          )}
-
-          {(currentPage === 'builds' || currentPage === 'build-detail') && (
-            <BuildsView
-              selectedProjectId={selectedItemId}
-              onNavigate={handleNavigate}
-            />
-          )}
-
-          {(currentPage === 'lab' || currentPage === 'lab-detail') && (
-            <LabView
-              selectedExperimentId={selectedItemId}
-              onNavigate={handleNavigate}
-            />
-          )}
-
-          {(currentPage === 'notes' || currentPage === 'writing' || currentPage === 'note-detail') && (
-            <FieldNotesView
-              selectedNoteSlug={selectedItemId}
-              onNavigate={handleNavigate}
-            />
-          )}
-
-          {currentPage === 'contact' && <ContactView onNavigate={handleNavigate} />}
-
-          {currentPage === 'journey' && <JourneyView onNavigate={handleNavigate} />}
-
-          {currentPage === 'now' && <NowView onNavigate={handleNavigate} />}
-
-          {currentPage === 'resources' && <ResourcesView onNavigate={handleNavigate} />}
-
-          {currentPage === 'privacy' && (
-            <PrivacyView
-              onNavigate={handleNavigate}
-              onOpenContact={() => setIsContactOpen(true)}
-            />
-          )}
-
-          {currentPage === 'terms' && (
-            <TermsView
-              onNavigate={handleNavigate}
-              onOpenContact={() => setIsContactOpen(true)}
-            />
-          )}
-
-          {currentPage === 'trust' && (
-            <TrustView
-              onNavigate={handleNavigate}
-              onOpenContact={() => setIsContactOpen(true)}
-            />
-          )}
-
-          {currentPage === 'not-found' && (
-            <NotFoundView
-              onNavigate={handleNavigate}
-              onOpenSearch={() => setIsSearchOpen(true)}
-            />
-          )}
-        </ErrorBoundary>
-      </main>
-
-      <Footer
-        onNavigate={handleNavigate}
-        onOpenContact={() => setIsContactOpen(true)}
-      />
-
-      <GlobalSearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onNavigate={handleNavigate}
-      />
-
-      <ContactModal
-        isOpen={isContactOpen}
-        onClose={() => setIsContactOpen(false)}
-      />
-    </div>
+        <LegalModal
+          isOpen={legalModal.open}
+          activeTab={legalModal.tab}
+          onTabChange={(tab) => setLegalModal((prev) => ({ ...prev, tab }))}
+          onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
+        />
+      </div>
+    </MotionConfig>
   );
 }

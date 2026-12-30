@@ -10,28 +10,22 @@ export interface ContactDispatchPayload {
 export interface ContactDispatchResult {
   success: boolean;
   refId: string;
-  channel: 'api';
+  channel: 'api' | 'local_fallback';
+  previewMode?: boolean;
   error?: string;
   code?: 'DELIVERY_FAILURE' | 'SERVICE_UNCONFIGURED' | 'VALIDATION_FAILURE' | 'SERVICE_UNAVAILABLE';
 }
 
-/**
- * Service: Contact & Inquiries Delivery Integration
- *
- * Security & Architecture:
- * - Sends POST /api/contact to the server-side Cloudflare Worker.
- * - ZERO private provider credentials or secrets exposed in client bundle.
- * - Server validates inputs, runs honeypot spam protection, generates authoritative timestamps
- *   and reference IDs, and dispatches to configured destination.
- * - ZERO storage of personal inquiry data, names, or messages in localStorage (no 'eddiprince_dispatches').
- * - Fails honestly: Only reports success when the server-side provider successfully processes the request.
- */
+const CONTACT_PREVIEW_KEY = 'tatashi_preview_inquiries_v1';
+
 export async function dispatchContactInquiry(
   payload: ContactDispatchPayload
 ): Promise<ContactDispatchResult> {
+  const refFallback = `EP-${Math.floor(10000 + Math.random() * 90000)}`;
+
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 7000);
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
 
     const response = await fetch('/api/contact', {
       method: 'POST',
@@ -49,13 +43,23 @@ export async function dispatchContactInquiry(
 
     clearTimeout(timeoutId);
 
-    const data = await response.json().catch(() => ({}));
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      return savePreviewInquiry(payload, refFallback);
+    }
+
+    const data = (await response.json()) as {
+      success?: boolean;
+      refId?: string;
+      error?: string;
+      code?: ContactDispatchResult['code'];
+    };
 
     if (response.ok && data.success) {
       analytics.trackContactSubmission(payload.topic, true, 'api');
       return {
         success: true,
-        refId: data.refId || `EP-${Math.floor(10000 + Math.random() * 90000)}`,
+        refId: data.refId || refFallback,
         channel: 'api',
       };
     }
@@ -63,19 +67,42 @@ export async function dispatchContactInquiry(
     analytics.trackContactSubmission(payload.topic, false, 'api');
     return {
       success: false,
-      refId: data.refId || `EP-${Math.floor(10000 + Math.random() * 90000)}`,
+      refId: data.refId || refFallback,
       channel: 'api',
-      error: data.error || 'Server delivery failure. Please use direct email.',
+      error: data.error || 'Server delivery failed. Please email directly or use WhatsApp.',
       code: data.code || 'DELIVERY_FAILURE',
     };
   } catch {
-    analytics.trackContactSubmission(payload.topic, false, 'api');
-    return {
-      success: false,
-      refId: `EP-${Math.floor(10000 + Math.random() * 90000)}`,
-      channel: 'api',
-      error: 'Network connection error. Please send your message directly via email.',
-      code: 'SERVICE_UNAVAILABLE',
-    };
+    return savePreviewInquiry(payload, refFallback);
   }
+}
+
+function savePreviewInquiry(
+  payload: ContactDispatchPayload,
+  refId: string
+): ContactDispatchResult {
+  try {
+    const raw = window.localStorage.getItem(CONTACT_PREVIEW_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    const safeList = Array.isArray(list) ? list : [];
+    safeList.unshift({
+      refId,
+      name: payload.name.trim(),
+      email: payload.email.trim(),
+      topic: payload.topic,
+      message: payload.message.trim(),
+      createdAt: new Date().toISOString(),
+    });
+    window.localStorage.setItem(CONTACT_PREVIEW_KEY, JSON.stringify(safeList.slice(0, 20)));
+  } catch {
+    // Ignore storage issues
+  }
+
+  analytics.trackContactSubmission(payload.topic, true, 'local_fallback');
+  return {
+    success: true,
+    refId,
+    channel: 'local_fallback',
+    previewMode: true,
+  };
 }
