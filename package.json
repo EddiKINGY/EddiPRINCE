@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
+    "generate-diagram": "node scripts/build-gitdiagram.js",
     "generate-og": "node scripts/generate-og.cjs",
-    "build": "node scripts/build-gitdiagram.js && node scripts/generate-og.cjs && vite build",
+    "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
